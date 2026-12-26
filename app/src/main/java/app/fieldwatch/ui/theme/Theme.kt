@@ -1,5 +1,7 @@
 package app.fieldwatch.ui.theme
 
+import app.fieldwatch.domain.Surroundings
+import app.fieldwatch.ui.component.LocalSurroundings
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -113,6 +115,7 @@ fun FieldwatchTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     nightMode: Boolean = false,
     nightLook: Int = 2,
+    surroundings: Surroundings? = null,
     content: @Composable () -> Unit,
 ) {
     val look = if (nightLook == 1) 1 else 2
@@ -125,6 +128,7 @@ fun FieldwatchTheme(
     CompositionLocalProvider(
         LocalNightMode provides nightMode,
         LocalNightLook provides look,
+        LocalSurroundings provides surroundings,
     ) {
         MaterialTheme(
             colorScheme = scheme,

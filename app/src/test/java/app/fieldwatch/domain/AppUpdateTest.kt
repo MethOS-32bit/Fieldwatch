@@ -26,6 +26,7 @@ class AppUpdateTest {
     @Test
     fun thePublishedNotesFileIsThisVersion() {
         val published = listOf(
+            "Estimated distance. Each radio shows a rough distance in meters, worked out from its signal strength. Set Open, Street, or Indoors under Settings, Scanning.",
             "Unmatched Wi-Fi and unmatched Bluetooth are separate. By class lists them as two groups, each with its own count.",
             "Faster Biscuit scans. Choose everything, 2.4 GHz Wi-Fi, 5 GHz Wi-Fi, or Bluetooth, see records and radios for the last minute, and use the Biscuit's own Flock check.",
             "Hear through a Biscuit. Wi-Fi and Bluetooth come from a Biscuit Ultra, Pro, Crumb, or DIY instead of this phone's radios. Turn it on under Settings, Scanning.",
@@ -44,7 +45,7 @@ class AppUpdateTest {
             "51 new radio signatures (559 total, up from 508).",
         ).joinToString("\n\n")
         val file = listOf(File("dist/app-update.json"), File("../dist/app-update.json")).first { it.isFile }
-        assertEquals(AppUpdateNote(64, "1.2.9", published), AppUpdate.parse(file.readText()))
+        assertEquals(AppUpdateNote(65, "1.3.0", published), AppUpdate.parse(file.readText()))
     }
 
     @Test

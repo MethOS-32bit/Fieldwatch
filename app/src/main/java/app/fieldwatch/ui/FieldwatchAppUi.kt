@@ -170,6 +170,7 @@ fun FieldwatchRoot(vm: FieldwatchViewModel, onRequestPermissions: () -> Unit) {
         darkTheme = true,
         nightMode = state.settings.nightAppearance(state.darkOut),
         nightLook = state.settings.nightLookChoice(),
+        surroundings = state.settings.surroundings.takeIf { state.settings.showDistance },
     ) {
         if (languageRev >= 0) {
             if (language.snap.showDoor) {

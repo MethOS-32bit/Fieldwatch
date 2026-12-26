@@ -15,6 +15,7 @@ While **Hear through the Biscuit** is on, the phone's Wi-Fi and Bluetooth scans 
 
 - The Biscuit runs its combined `wardriveall` scan: 2.4 GHz Wi-Fi, 5 GHz Wi-Fi, and Bluetooth.
 - **Listen for** on the Biscuit card narrows that to 2.4 GHz Wi-Fi, 5 GHz Wi-Fi, or Bluetooth. That can refresh faster, and the rest goes unheard. The last-minute counts on the card let you compare.
+- **Estimated distance** turns signal strength into rough meters from the Biscuit. Treat it as near, middling, or far. Set Open, Street, or Indoors to suit the place.
 - Signal strength is what the Biscuit hears. The location on each row is the phone's GPS, so keep the two together.
 - The Biscuit sends name, address, channel, signal, and security for Wi-Fi, and manufacturer data for Bluetooth. Signatures that need vendor elements, service UUIDs, or service data match only with the phone's radios. That includes drone Remote ID.
 - The Wi-Fi beacon flood check and the Wireshark Bluetooth export need the phone's radios too.

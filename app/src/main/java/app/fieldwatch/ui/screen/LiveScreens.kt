@@ -1,5 +1,6 @@
 package app.fieldwatch.ui.screen
 
+import app.fieldwatch.ui.component.distanceGuess
 import app.fieldwatch.domain.AddressLink
 import app.fieldwatch.domain.Geo
 import app.fieldwatch.FieldwatchApp
@@ -1891,6 +1892,13 @@ fun DeviceRow(
                             color = accent,
                         )
                     }
+                    distanceGuess(device)?.let {
+                        Text(
+                            it.short(),
+                            style = compactLine(11.sp, 12.sp).copy(fontFamily = FontFamily.Monospace),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     if (showFrequency) {
                         val fact = radioFactLine(device)
                         if (fact != null) {
@@ -2294,6 +2302,14 @@ private fun TimelineView(
                                 fontFamily = FontFamily.Monospace,
                                 color = color,
                             )
+                            distanceGuess(device)?.let {
+                                Text(
+                                    it.short(),
+                                    fontFamily = FontFamily.Monospace,
+                                    fontSize = 11.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                             if (showFrequency) {
                                 val fact = radioFactLine(device)
                                 if (fact != null) {

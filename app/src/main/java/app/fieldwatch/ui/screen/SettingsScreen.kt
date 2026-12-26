@@ -39,6 +39,7 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
+import app.fieldwatch.ui.component.DistanceCard
 import app.fieldwatch.ui.component.FieldwatchFilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -341,6 +342,7 @@ fun SettingsScreen(
 
             if (topic == SettingsTopic.SCANNING) {
             BiscuitCard(settings, vm)
+            DistanceCard(settings, vm)
             SectionCard(LanguageText.text("settings.topic.scanning"), showTitle = false) {
             val label = when (settings.intensity) {
                 ScanIntensity.SAVER -> LanguageText.text("ui.battery.saver")

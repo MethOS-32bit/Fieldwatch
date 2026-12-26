@@ -1,5 +1,6 @@
 package app.fieldwatch.ui.screen
 
+import app.fieldwatch.ui.component.distanceGuess
 import app.fieldwatch.FieldwatchApp
 import app.fieldwatch.domain.BatteryFloorStep
 import app.fieldwatch.domain.LanguageText
@@ -338,12 +339,13 @@ fun HuntScreen(
                     fontSize = 36.sp,
                     color = accent,
                 )
+                val distance = if (lost) null else device?.let { distanceGuess(it) }
                 Column(Modifier.padding(start = 12.dp).weight(1f)) {
                     Text(
                         if (lost) {
                             "-- dBm · ${LanguageText.text("ui.signal.lost")}"
                         } else {
-                            rssi?.let { DeviceExplain.rssiExplain(it) }
+                            rssi?.let { listOfNotNull(distance?.short(), DeviceExplain.rssiExplain(it)).joinToString(" · ") }
                                 ?: LanguageText.text("ui.no.live.rssi")
                         },
                         style = MaterialTheme.typography.bodyMedium,

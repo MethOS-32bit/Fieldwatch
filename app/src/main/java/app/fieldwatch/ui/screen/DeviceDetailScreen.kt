@@ -19,6 +19,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material.icons.outlined.Check
+import app.fieldwatch.ui.component.distanceGuess
 import app.fieldwatch.ui.component.DecodeGlyph
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.GroupAdd
@@ -642,6 +643,14 @@ fun DeviceDetailScreen(
                     Meta(LanguageText.text("ui.how.loud.here.rssi"), DeviceExplain.rssiExplain(device.rssi))
                     Text(
                         LanguageText.text("ui.closer.0.dbm.louder"),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                distanceGuess(device)?.let {
+                    Meta(LanguageText.text("distance.title"), it.full())
+                    Text(
+                        it.basisLine(),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

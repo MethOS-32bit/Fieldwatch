@@ -1764,6 +1764,9 @@ data class AppSettings(
     val livePathSplit: Float = 0.5f,
     val showFleetName: Boolean = true,
     val showFrequency: Boolean = true,
+    /** Meters guessed from signal strength, on the live list, a radio page, and the hunt. */
+    val showDistance: Boolean = true,
+    val surroundings: Surroundings = Surroundings.STREET,
     val showSeenTimes: Boolean = true,
     /** Live row first line. Default is MAC. */
     val listTitleLine: ListLine = ListLine.MAC,
