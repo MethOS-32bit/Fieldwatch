@@ -227,28 +227,28 @@ class LanguagePackTest {
         assertTrue(current.newKeys.contains("cell.master"))
         assertFalse(current.newKeys.contains("tab.pause"))
         val since138 = ok(pack("tab.live" to "Direct", writtenFor = "1.1.38"))
-        assertEquals(483, since138.newSince)
+        assertEquals(501, since138.newSince)
         assertTrue(since138.newKeys.contains("update.now"))
         val since140 = ok(pack("tab.live" to "Direct", writtenFor = "1.1.40"))
-        assertEquals(469, since140.newSince)
+        assertEquals(487, since140.newSince)
         assertTrue(since140.newKeys.contains("update.notes"))
         val since141 = ok(pack("tab.live" to "Direct", writtenFor = "1.1.41"))
-        assertEquals(468, since141.newSince)
+        assertEquals(486, since141.newSince)
         assertTrue(since141.newKeys.contains("ui.signal.lost"))
         val since142 = ok(pack("tab.live" to "Direct", writtenFor = "1.1.42"))
-        assertEquals(465, since142.newSince)
+        assertEquals(483, since142.newSince)
         assertTrue(since142.newKeys.contains("class.twoway"))
         assertTrue(since142.newKeys.contains("class.military"))
         assertTrue(since142.newKeys.contains("catalog.needs.app.title"))
         assertTrue(since142.newKeys.contains("ui.catalog.request"))
         val caughtUp = ok(pack("tab.live" to "Direct", writtenFor = "1.1.43"))
-        assertEquals(458, caughtUp.newSince)
+        assertEquals(476, caughtUp.newSince)
         val previous = ok(pack("tab.live" to "Direct", writtenFor = "1.1.44"))
-        assertEquals(350, previous.newSince)
+        assertEquals(368, previous.newSince)
         val shipped = ok(pack("tab.live" to "Direct", writtenFor = "1.2.0"))
-        assertEquals(287, shipped.newSince)
+        assertEquals(305, shipped.newSince)
         val thisRelease = ok(pack("tab.live" to "Direct", writtenFor = "1.2.1"))
-        assertEquals(287, thisRelease.newSince)
+        assertEquals(305, thisRelease.newSince)
         assertTrue(thisRelease.newKeys.contains("settings.layer.alert.group"))
         assertTrue(thisRelease.newKeys.contains("settings.layer.alert.group.note"))
         assertTrue(thisRelease.newKeys.contains("ui.mute.label"))
@@ -267,7 +267,7 @@ class LanguagePackTest {
         assertTrue(thisRelease.newKeys.contains("ui.rid.emergency.plain"))
         assertTrue(thisRelease.newKeys.contains("ui.battery.protection"))
         val released = ok(pack("tab.live" to "Direct", writtenFor = "1.2.2"))
-        assertEquals(230, released.newSince)
+        assertEquals(248, released.newSince)
         assertTrue(released.newKeys.contains("ui.radio.muted"))
         assertTrue(released.newKeys.contains("live.sit.keeping"))
         assertTrue(released.newKeys.contains("tracker.pass"))
@@ -285,17 +285,17 @@ class LanguagePackTest {
         assertTrue(released.newKeys.contains("voice.wifi.hidden"))
         assertTrue(released.newKeys.contains("voice.wifi.hidden.note"))
         val thisShip = ok(pack("tab.live" to "Direct", writtenFor = "1.2.3"))
-        assertEquals(219, thisShip.newSince)
+        assertEquals(237, thisShip.newSince)
         assertTrue(thisShip.newKeys.contains("speech.hidden"))
         assertTrue(thisShip.newKeys.contains("ui.cell.send.tak"))
         assertTrue(thisShip.newKeys.contains("collection.section"))
         val next = ok(pack("tab.live" to "Direct", writtenFor = "1.2.4"))
-        assertEquals(172, next.newSince)
+        assertEquals(190, next.newSince)
         assertTrue(next.newKeys.contains("map.cameras.open"))
         assertTrue(next.newKeys.contains("map.cameras.alerts.on"))
         assertTrue(next.newKeys.contains("map.cameras.alerts.off"))
         val ship125 = ok(pack("tab.live" to "Direct", writtenFor = "1.2.5"))
-        assertEquals(169, ship125.newSince)
+        assertEquals(187, ship125.newSince)
         assertTrue(ship125.newKeys.contains("settings.scan.hear"))
         assertTrue(ship125.newKeys.contains("settings.scan.hear.note"))
         assertTrue(ship125.newKeys.contains("report.unlabeled.names"))
@@ -400,7 +400,7 @@ class LanguagePackTest {
         assertTrue(ship125.newKeys.contains("settings.map.brightness"))
         assertTrue(ship125.newKeys.contains("settings.map.brightness.note"))
         val ship126 = ok(pack("tab.live" to "Direct", writtenFor = "1.2.6"))
-        assertEquals(0, ship126.newSince)
+        assertEquals(18, ship126.newSince)
         assertFalse(ship126.newKeys.contains("settings.map.brightness"))
         val missing = ok(pack("tab.live" to "Direct"))
         assertNull(missing.newSince)
@@ -691,9 +691,9 @@ class LanguagePackTest {
     }
 
     @Test
-    fun launcherNameStaysFieldwatch() {
+    fun launcherNameSaysThisIsTheBiscuitFork() {
         val xml = repoFile("src/main/res/values/strings.xml").readText()
-        assertTrue(xml.contains(">Fieldwatch<"))
+        assertTrue(xml.contains(">Fieldwatch Biscuit<"))
     }
 
     @Test
@@ -834,10 +834,9 @@ class LanguagePackTest {
             assertTrue("${bundled.tag} ui.map.camera.facing", preview.accepted.containsKey("ui.map.camera.facing"))
             assertTrue("${bundled.tag} map.cameras.view", preview.accepted.containsKey("map.cameras.view"))
             assertTrue("${bundled.tag} map.cameras.off", preview.accepted.containsKey("map.cameras.off"))
-            assertTrue(
-                "${bundled.tag} missing ${preview.missingKeys}",
-                preview.missingKeys.isEmpty(),
-            )
+            // The Biscuit lines of this fork are English in every language for now.
+            val missing = preview.missingKeys.filterNot { it.startsWith("biscuit.") }
+            assertTrue("${bundled.tag} missing $missing", missing.isEmpty())
             assertTrue(
                 "${bundled.tag} dropped ${preview.issues}",
                 preview.issues.isEmpty(),

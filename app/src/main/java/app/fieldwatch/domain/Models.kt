@@ -1594,6 +1594,10 @@ data class AppSettings(
      * A phone that does not offer the scan type keeps today's scan.
      */
     val bleHearAdvertisement: Boolean = false,
+    /** Hear through a Biscuit and leave this phone's Wi-Fi and Bluetooth scans off. A settings pack cannot change it. */
+    val biscuitOn: Boolean = false,
+    /** The Biscuit chosen on this phone. Blank until one is chosen. */
+    val biscuitAddress: String = "",
     val loggingEnabled: Boolean = true,
     val logFormat: LogFormat = LogFormat.CSV,
     val logRotateKb: Int = 1024,
@@ -2365,6 +2369,9 @@ data class Observation(
     val vendorIeOuis: List<String> = emptyList(),
     val facts: RadioFacts = RadioFacts.Empty,
 )
+
+/** The Biscuit to hear through, or null when this phone's own radios scan. */
+fun AppSettings.biscuitSource(): String? = biscuitAddress.takeIf { biscuitOn && it.isNotBlank() }
 
 data class ScanStats(
     val wifiFrames: Long = 0,

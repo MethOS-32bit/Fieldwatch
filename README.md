@@ -1,3 +1,29 @@
+# Fieldwatch Biscuit
+
+**An unofficial fork of [OffGridPete/Fieldwatch](https://github.com/OffGridPete/Fieldwatch) 1.2.7 that can hear through a [Biscuit Ultra](https://biscuitshop.us/products/biscuit-ultra) instead of the phone's own radios.** It is not made or reviewed by Off Grid Pete LLC or the Biscuit Shop. Please do not send this fork's bugs to them. It installs next to the original app.
+
+### Use it with a Biscuit
+
+1. Turn on the Biscuit. Close Biscuit Manager, because a Biscuit links to one phone at a time.
+2. In Fieldwatch Biscuit, open **Settings > Scanning > Biscuit wardriver** and tap **Find a Biscuit**.
+3. Tap your Biscuit in the list. Every Biscuit has the same name, so go by the address and the strongest signal.
+4. Start the scan. The card says **Hearing through the Biscuit** and counts its records. Diagnostics shows the same.
+
+While **Hear through the Biscuit** is on, the phone's Wi-Fi and Bluetooth scans stay off. If the link drops, the app says so and keeps trying. It does not go back to the phone's radios by itself. Turn the switch off for that.
+
+### What to know
+
+- The Biscuit runs its combined `wardriveall` scan: 2.4 GHz Wi-Fi, 5 GHz Wi-Fi, and Bluetooth.
+- Signal strength is what the Biscuit hears. The location on each row is the phone's GPS, so keep the two together.
+- The Biscuit sends name, address, channel, signal, and security for Wi-Fi, and manufacturer data for Bluetooth. Signatures that need vendor elements, service UUIDs, or service data match only with the phone's radios. That includes drone Remote ID.
+- The Wi-Fi beacon flood check and the Wireshark Bluetooth export need the phone's radios too.
+- The Biscuit's own `DATA:FLOCK` records are not used. Fieldwatch matches its own signatures.
+- Any device that speaks the [Biscuit Shop's documented protocol](https://codehedge.github.io/Biscuit-Wiki/3rd-party-integration/wardrive.html) should work, such as a Pro, Crumb, or DIY.
+
+The rest of this page is from the original project.
+
+---
+
 # Fieldwatch
 
 [![RSI-1 signatures supported](https://raw.githubusercontent.com/OffGridPete/radio-signature-interchange/main/badges/RSI.svg)](https://github.com/OffGridPete/radio-signature-interchange)

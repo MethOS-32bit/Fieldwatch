@@ -100,6 +100,23 @@ class SettingsExchangeTest {
     }
 
     @Test
+    fun importKeepsThisPhonesBiscuit() {
+        val local = localConfig(settings = AppSettings(biscuitOn = true, biscuitAddress = "AA:BB:CC:00:11:22"))
+        val pack = SettingsExchange.pack(
+            settings = AppSettings(biscuitOn = false, biscuitAddress = "11:22:33:44:55:66"),
+            filter = FilterState(),
+            presets = stockPresets,
+            watchlist = emptyList(),
+            hiddenPresetIds = emptySet(),
+            appVersion = "1.2.8",
+            exportedAt = "2026-12-26T00:00:00Z",
+        )
+        val next = SettingsExchange.apply(local, pack).first.settings
+        assertTrue(next.biscuitOn)
+        assertEquals("AA:BB:CC:00:11:22", next.biscuitAddress)
+    }
+
+    @Test
     fun importKeepsThisPhonesAutomationSwitch() {
         val off = localConfig(settings = AppSettings(automationAllowed = false))
         val packOn = SettingsExchange.pack(

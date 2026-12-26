@@ -37,7 +37,10 @@ import androidx.compose.ui.unit.dp
 import app.fieldwatch.BuildConfig
 import app.fieldwatch.FieldwatchApp
 import app.fieldwatch.radio.WifiRadio
+import app.fieldwatch.domain.AppSettings
 import app.fieldwatch.domain.BatteryFloor
+import app.fieldwatch.domain.BiscuitState
+import app.fieldwatch.domain.biscuitSource
 import app.fieldwatch.domain.CellWatch
 import app.fieldwatch.domain.DroneNear
 import app.fieldwatch.domain.GnssCalibration
@@ -68,6 +71,7 @@ fun ScanStatusScreen(
     }
     val app = context.applicationContext as FieldwatchApp
     val gnss by app.gnss.reading.collectAsStateWithLifecycle()
+    val biscuit by app.biscuit.state.collectAsStateWithLifecycle()
     val cell by app.cells.reading.collectAsStateWithLifecycle()
     val battery by app.batteryFloor.collectAsStateWithLifecycle()
     val gnssProfile by app.gnssProfile.profile.collectAsStateWithLifecycle()
@@ -79,7 +83,7 @@ fun ScanStatusScreen(
         phone = scanPhoneFacts(context, state, now),
         now = now,
         radiosOnAir = state.wifiNow + state.bleNow,
-        gnssRows = gnss.diagRows + GnssCalibration.diagRows(gnssProfile),
+        gnssRows = biscuitRows(state.settings, biscuit) + gnss.diagRows + GnssCalibration.diagRows(gnssProfile),
         tak = takDiag(state, app),
         cellRows = CellWatch.diagRows(cell),
         extraChecks = listOfNotNull(nearLine),
@@ -164,6 +168,15 @@ fun ScanStatusScreen(
             }
         }
     }
+}
+
+/** Empty while this phone's own radios scan. The Biscuit's address is not included. */
+private fun biscuitRows(settings: AppSettings, biscuit: BiscuitState): List<Pair<String, String>> {
+    if (settings.biscuitSource() == null) return emptyList()
+    return listOf(
+        LanguageText.text("biscuit.title") to biscuit.line(),
+        LanguageText.text("biscuit.records") to biscuit.records.toString(),
+    )
 }
 
 internal fun takDiag(state: FieldwatchUi, app: FieldwatchApp): TakDiagFacts {

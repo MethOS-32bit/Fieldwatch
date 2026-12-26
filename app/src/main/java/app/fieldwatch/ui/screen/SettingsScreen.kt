@@ -85,6 +85,7 @@ import app.fieldwatch.domain.AlertFeed
 import app.fieldwatch.domain.AlertVoiceWhat
 import app.fieldwatch.domain.alertSoundMutedOnScreen
 import app.fieldwatch.domain.BatteryFloor
+import app.fieldwatch.domain.biscuitSource
 import app.fieldwatch.domain.DroneNear
 import app.fieldwatch.domain.RemoteIdSwarm
 import app.fieldwatch.domain.LanguageText
@@ -339,6 +340,7 @@ fun SettingsScreen(
             }
 
             if (topic == SettingsTopic.SCANNING) {
+            BiscuitCard(settings, vm)
             SectionCard(LanguageText.text("settings.topic.scanning"), showTitle = false) {
             val label = when (settings.intensity) {
                 ScanIntensity.SAVER -> LanguageText.text("ui.battery.saver")
@@ -365,7 +367,7 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (BleScanType.offered()) {
+            if (BleScanType.offered() && settings.biscuitSource() == null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(LanguageText.text("settings.scan.hear"), Modifier.weight(1f))
                     FieldwatchSwitch(

@@ -97,6 +97,7 @@ import app.fieldwatch.domain.Rssi
 import app.fieldwatch.domain.RadioDb
 import app.fieldwatch.domain.RadioKind
 import app.fieldwatch.domain.Sighting
+import app.fieldwatch.radio.BiscuitRadio
 import app.fieldwatch.radio.RadioPermissions
 import app.fieldwatch.radio.ScanService
 import app.fieldwatch.radio.TakPublisher
@@ -130,6 +131,8 @@ class FieldwatchApp : Application() {
         private set
     lateinit var offlineMaps: app.fieldwatch.data.OfflineMapStore
         private set
+    /** Lives outside the scan, so Settings can look for a Biscuit while the scan is stopped. */
+    val biscuit by lazy { BiscuitRadio(this) }
     lateinit var devices: DeviceStore
         private set
     lateinit var logs: LogStore

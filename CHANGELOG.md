@@ -4,6 +4,11 @@ Newest first. This is Fieldwatch (`app.fieldwatch`). Each build below is what Se
 
 Fieldwatch continues the Spectre 1.2.14 field build under a new name, application id, and the MIT License. It does not replace Spectre on a phone.
 
+## 1.2.8 (Fieldwatch Biscuit fork) — 26 December 2026
+
+- Hear through a Biscuit Ultra, Pro, Crumb, or DIY instead of this phone's Wi-Fi and Bluetooth scans. Settings > Scanning > Biscuit wardriver.
+- New application id `app.fieldwatch.biscuit`, so it installs next to the original. The update check looks at this fork.
+
 ## 1.2.7 — 19 December 2026
 
 - Catalog 170 adds SRAM, PowerStep, and Trek CarBack. None of these beep. SRAM matches SRAM's company id, SRAM's service, or a Bluetooth name that is SRAM plus ten characters. PowerStep matches a Bluetooth name that is PowerStep- plus six characters. Trek CarBack matches the Bluetooth name CarBack. Nissan also matches the Wi-Fi name Nissan RSE.

@@ -105,6 +105,7 @@ object SettingsExchange {
      * Keep the catalog, logs, GPS, already-seen keys, the local disclaimer click-through,
      * whether this phone already showed the Live tour, the tour offer for this version,
      * the Let other apps control Fieldwatch switch, Hear advertisements only,
+     * the Biscuit this phone hears through,
      * and this phone's TAK install tag.
      * Also keep Send alerts to an app, the app package, the token, the radio address,
      * and this phone's position. A pack cannot start the feed, aim it, or turn those on.
@@ -119,6 +120,8 @@ object SettingsExchange {
                     liveTourRev = local.settings.liveTourRev,
                     automationAllowed = local.settings.automationAllowed,
                     bleHearAdvertisement = local.settings.bleHearAdvertisement,
+                    biscuitOn = local.settings.biscuitOn,
+                    biscuitAddress = local.settings.biscuitAddress,
                     alertFeed = local.settings.alertFeed,
                     alertFeedPackage = local.settings.alertFeedPackage,
                     alertFeedToken = local.settings.alertFeedToken,

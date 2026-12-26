@@ -6,12 +6,12 @@ import java.net.HttpURLConnection
 import java.net.URL
 import kotlinx.coroutines.CancellationException
 
-/** The notes file and the APK on GitHub. No account. The notes file does not choose the address. */
+/** This fork's notes file and APK on GitHub. An upstream APK has no Biscuit support and another signer. No account. The notes file does not choose the address. */
 object AppUpdateClient {
     const val NOTE_URL =
-        "https://raw.githubusercontent.com/OffGridPete/Fieldwatch/main/dist/app-update.json"
+        "https://raw.githubusercontent.com/MethOS-32bit/Fieldwatch/main/dist/app-update.json"
     const val APK_URL =
-        "https://raw.githubusercontent.com/OffGridPete/Fieldwatch/main/dist/Fieldwatch.apk"
+        "https://raw.githubusercontent.com/MethOS-32bit/Fieldwatch/main/dist/Fieldwatch-Biscuit.apk"
 
     fun fetchNote(
         url: String = NOTE_URL,

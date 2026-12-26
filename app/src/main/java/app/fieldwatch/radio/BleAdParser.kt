@@ -12,7 +12,9 @@ import app.fieldwatch.domain.BlePcap
 import app.fieldwatch.domain.Bthome
 import app.fieldwatch.domain.Matter
 import app.fieldwatch.domain.MfgRecord
+import app.fieldwatch.domain.Observation
 import app.fieldwatch.domain.RadioFacts
+import app.fieldwatch.domain.RadioKind
 import app.fieldwatch.domain.ServiceDataRecord
 import app.fieldwatch.domain.Sidewalk
 import app.fieldwatch.domain.toHexUpper
@@ -65,6 +67,36 @@ object BleAdParser {
             matter = Matter.read(serviceData),
             sidewalk = Sidewalk.read(mfg, parsed.uuids),
             bthome = Bthome.read(serviceData),
+        )
+    }
+
+    /**
+     * Fills in what the advertisement bytes say, for a radio heard by something
+     * other than Android's scanner. Wi-Fi and a row without bytes stay as they are.
+     */
+    fun decoded(observation: Observation): Observation {
+        if (observation.kind != RadioKind.BLE || observation.rawHex.isEmpty()) return observation
+        val hex = observation.rawHex
+        val parsed = parse(ByteArray(hex.length / 2) { hex.substring(it * 2, it * 2 + 2).toInt(16).toByte() })
+        val mfg = parsed.mfg.firstOrNull()
+        return observation.copy(
+            name = observation.name.ifBlank { parsed.localName.orEmpty() },
+            serviceUuids = parsed.uuids.distinct(),
+            manufacturerId = mfg?.companyId,
+            manufacturerDataHex = mfg?.dataHex.orEmpty(),
+            facts = observation.facts.copy(
+                txPowerDbm = parsed.txPower,
+                advFlags = parsed.flags,
+                appearance = parsed.appearance,
+                advertisingIntervalMs = parsed.advertisingIntervalMs,
+                deviceClass = parsed.deviceClass,
+                mfgRecords = parsed.mfg,
+                serviceData = parsed.serviceData,
+                homekit = AdvPayloadDecoder.homekitFacts(parsed.mfg),
+                matter = Matter.read(parsed.serviceData),
+                sidewalk = Sidewalk.read(parsed.mfg, parsed.uuids),
+                bthome = Bthome.read(parsed.serviceData),
+            ),
         )
     }
 

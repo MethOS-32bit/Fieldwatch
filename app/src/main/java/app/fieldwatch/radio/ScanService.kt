@@ -23,6 +23,7 @@ import app.fieldwatch.R
 import app.fieldwatch.FieldwatchApp
 import app.fieldwatch.domain.AddressChange
 import app.fieldwatch.domain.AlertFeed
+import app.fieldwatch.domain.BiscuitPhase
 import app.fieldwatch.domain.MacUtil
 import app.fieldwatch.domain.Observation
 import app.fieldwatch.domain.RadioDb
@@ -46,6 +47,7 @@ import app.fieldwatch.domain.BatteryMark
 import app.fieldwatch.domain.BatteryRestore
 import app.fieldwatch.domain.BatterySample
 import app.fieldwatch.domain.ScanIntensity
+import app.fieldwatch.domain.biscuitSource
 import app.fieldwatch.domain.detectionPolicy
 import android.os.SystemClock
 import android.util.Log
@@ -61,6 +63,8 @@ import kotlinx.coroutines.launch
 class ScanService : LifecycleService() {
     private lateinit var wifi: WifiRadio
     private lateinit var ble: BleRadio
+    /** The Biscuit that hears for this scan. Null while this phone's radios do. */
+    @Volatile private var biscuitAddress: String? = null
     private var loop: Job? = null
     private var pump: Job? = null
     private var bleStartJob: Job? = null
@@ -153,7 +157,7 @@ class ScanService : LifecycleService() {
                     if (resumeRadios) restartRadios()
                     val settings = app.config.settings
                     val effective = decision.effective
-                    if (lastIntensity != effective) restartRadios()
+                    if (lastIntensity != effective || biscuitAddress != settings.biscuitSource()) restartRadios()
                     else if (lastHearAdvertisement != settings.bleHearAdvertisement) {
                         restartRadios(includeWifi = false)
                     }
@@ -166,10 +170,10 @@ class ScanService : LifecycleService() {
                         ScanIntensity.BALANCED -> 40_000L
                         ScanIntensity.SAVER -> 55_000L
                     }
-                    if (!locationQuiet.radiosHeld()) {
+                    if (biscuitAddress == null && !locationQuiet.radiosHeld()) {
                         wifi.requestScan(wifiMin, unthrottled = unthrottled && ownPace)
                     }
-                    if (!bleStartPending() && ble.needsRestart() && !locationQuiet.radiosHeld()) {
+                    if (biscuitAddress == null && !bleStartPending() && ble.needsRestart() && !locationQuiet.radiosHeld()) {
                         app.devices.setRadioHold(ble = true)
                         if (ble.isRunning()) {
                             ble.stop()
@@ -187,11 +191,13 @@ class ScanService : LifecycleService() {
                         }
                     }
                 }
+                val viaBiscuit = biscuitAddress != null
+                val biscuit = app.biscuit.state.value
                 app.devices.setRadioHold(
-                    wifi = wifi.waitingOnOs(),
-                    ble = ble.holding(),
+                    wifi = if (viaBiscuit) !biscuit.listening else wifi.waitingOnOs(),
+                    ble = if (viaBiscuit) !biscuit.listening else ble.holding(),
                 )
-                val hint = listOf(
+                val hint = if (viaBiscuit) biscuit.line() else listOf(
                     wifi.throttleHint(),
                     ble.statusHint(),
                 )
@@ -278,6 +284,19 @@ class ScanService : LifecycleService() {
         if (!runCatching { app.systemLocationOn() }.getOrDefault(false)) return
         val intensity = effectiveIntensity()
         lastIntensity = intensity
+        val address = app.config.settings.biscuitSource()
+        biscuitAddress = address
+        if (address != null) {
+            // Only the Biscuit hears. A row from the phone would look the same on Live.
+            bleStartJob?.cancel()
+            bleStartJob = null
+            ble.stop()
+            wifi.stop()
+            lastHearAdvertisement = app.config.settings.bleHearAdvertisement
+            app.biscuit.start(address) { offer(it) }
+            return
+        }
+        app.biscuit.stop()
         if (includeWifi) wifi.start()
         if (ble.isRunning()) {
             startBle(intensity)
@@ -290,6 +309,7 @@ class ScanService : LifecycleService() {
             delay(BLE_START_STAGGER_MS)
             if (!isActive || locationQuiet.radiosHeld()) return@launch
             val app = application as FieldwatchApp
+            if (biscuitAddress != null) return@launch
             if (!runCatching { app.systemLocationOn() }.getOrDefault(false)) return@launch
             startBle(effectiveIntensity())
             if (locationQuiet.radiosHeld() || !runCatching { app.systemLocationOn() }.getOrDefault(false)) {
@@ -310,6 +330,22 @@ class ScanService : LifecycleService() {
     private fun publishScanRadio() {
         val app = application as FieldwatchApp
         val now = System.currentTimeMillis()
+        if (biscuitAddress != null) {
+            val on = app.biscuit.bluetoothOn()
+            val biscuit = app.biscuit.state.value
+            app.devices.setScanRadio(
+                wifiOn = on,
+                wifiWaiting = !biscuit.listening,
+                bleOn = on,
+                bleRunning = biscuit.listening,
+                bleParked = false,
+                bleRetrying = biscuit.phase == BiscuitPhase.RETRYING,
+                bleStarting = !biscuit.listening && biscuit.phase != BiscuitPhase.RETRYING,
+                bleHitsLastMin = app.biscuit.hitsLastMinute(now),
+            )
+            noteCollection(app, scanning = true, now = now)
+            return
+        }
         app.devices.setScanRadio(
             wifiOn = wifi.radioOn(),
             wifiWaiting = wifi.waitingOnOs(),
@@ -329,16 +365,28 @@ class ScanService : LifecycleService() {
         val history = app.collectionHistory() ?: return
         val settings = app.config.settings
         val fixAt = app.lastFixAt
+        val viaBiscuit = biscuitAddress != null
+        val biscuit = app.biscuit.state.value
+        val linkOn = viaBiscuit && app.biscuit.bluetoothOn()
+        val retrying = biscuit.phase == BiscuitPhase.RETRYING
         history.note(
             CollectionSample(
                 scanning = scanning,
-                wifiOn = wifi.radioOn(),
-                wifiWaitingOnOs = wifi.waitingOnOs(),
-                bleOn = ble.radioOn(),
-                bleRunning = ble.isRunning(),
-                bleParked = ble.statusHint() == "BLE parked · restarting",
-                bleRetrying = ble.statusHint() == "BLE retrying" || ble.statusHint() == "BLE unavailable",
-                bleStarting = bleStartPending() && !ble.isRunning(),
+                wifiOn = if (viaBiscuit) linkOn else wifi.radioOn(),
+                wifiWaitingOnOs = if (viaBiscuit) !biscuit.listening else wifi.waitingOnOs(),
+                bleOn = if (viaBiscuit) linkOn else ble.radioOn(),
+                bleRunning = if (viaBiscuit) biscuit.listening else ble.isRunning(),
+                bleParked = !viaBiscuit && ble.statusHint() == "BLE parked · restarting",
+                bleRetrying = if (viaBiscuit) {
+                    retrying
+                } else {
+                    ble.statusHint() == "BLE retrying" || ble.statusHint() == "BLE unavailable"
+                },
+                bleStarting = if (viaBiscuit) {
+                    !biscuit.listening && !retrying
+                } else {
+                    bleStartPending() && !ble.isRunning()
+                },
                 locationOn = runCatching { app.systemLocationOn() }.getOrDefault(false),
                 locationPermission = runCatching { app.hasFineLocation() }.getOrDefault(false),
                 batteryPaused = !scanning && batteryStopping,
@@ -637,6 +685,7 @@ class ScanService : LifecycleService() {
     /** A running BLE scan that is not parked, retrying, or held for a location fix. */
     private fun quietBleHealthy(): Boolean {
         if (locationQuiet.radiosHeld()) return false
+        if (biscuitAddress != null) return (application as FieldwatchApp).biscuit.state.value.listening
         if (!ble.isRunning() || ble.holding()) return false
         return when (ble.statusHint()) {
             "BLE parked · restarting", "BLE retrying", "BLE unavailable" -> false
@@ -647,6 +696,7 @@ class ScanService : LifecycleService() {
     /** A failed Wi-Fi scan holds radios. A normal gap between scans does not. */
     private fun quietWifiHealthy(): Boolean {
         if (locationQuiet.radiosHeld()) return false
+        if (biscuitAddress != null) return (application as FieldwatchApp).biscuit.state.value.listening
         return !wifi.waitingOnOs()
     }
 
@@ -1035,6 +1085,7 @@ class ScanService : LifecycleService() {
         inbound.close()
         runCatching { wifi.stop() }
         runCatching { ble.stop() }
+        runCatching { (application as FieldwatchApp).biscuit.stop() }
         runCatching { (application as FieldwatchApp).tak.close() }
         val app = application as FieldwatchApp
         app.remoteIdSwarm.endSession()

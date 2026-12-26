@@ -25,11 +25,12 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "app.fieldwatch"
+        // Its own ID, so it installs next to the original Fieldwatch.
+        applicationId = "app.fieldwatch.biscuit"
         minSdk = 29
         targetSdk = 35
-        versionCode = 62
-        versionName = "1.2.7"
+        versionCode = 63
+        versionName = "1.2.8"
         vectorDrawables.useSupportLibrary = true
     }
 
