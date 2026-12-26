@@ -56,6 +56,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.fieldwatch.domain.BiscuitFlock
 import app.fieldwatch.domain.AddressLink
 import app.fieldwatch.domain.ChannelCompany
 import app.fieldwatch.domain.AlertVoiceWhat
@@ -679,6 +680,9 @@ fun DeviceDetailScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                }
+                facts.biscuitFlock?.let {
+                    Meta(LanguageText.text("biscuit.flock"), BiscuitFlock.line(it))
                 }
                 facts.wifiStandard?.let { Meta(LanguageText.text("ui.wi.fi.generation"), it) }
                 if (facts.centerFreq0 != null || facts.centerFreq1 != null) {

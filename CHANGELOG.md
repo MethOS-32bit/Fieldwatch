@@ -4,6 +4,14 @@ Newest first. This is Fieldwatch (`app.fieldwatch`). Each build below is what Se
 
 Fieldwatch continues the Spectre 1.2.14 field build under a new name, application id, and the MIT License. It does not replace Spectre on a phone.
 
+## 1.2.9 (Fieldwatch Biscuit fork) — 26 December 2026
+
+- By class lists Unmatched Wi-Fi and Unmatched Bluetooth as two groups, each with its own count.
+- The Biscuit can listen for everything, 2.4 GHz Wi-Fi, 5 GHz Wi-Fi, or Bluetooth. One kind can refresh faster.
+- The Biscuit's own Flock check counts. A strong match gets the Flock Safety Cameras or Penguin signature. A weak hint shows only on the radio page.
+- The Biscuit card shows how many records and radios came in the last minute.
+- The link to the Biscuit asks for Android's fastest setting. A scan restart is no longer lost when a late record arrives.
+
 ## 1.2.8 (Fieldwatch Biscuit fork) — 26 December 2026
 
 - Hear through a Biscuit Ultra, Pro, Crumb, or DIY instead of this phone's Wi-Fi and Bluetooth scans. Settings > Scanning > Biscuit wardriver.

@@ -9,9 +9,20 @@ data class ClassSlice(
     val kind: SignatureClass?,
     val radios: List<Sighting>,
     val signatures: List<SignatureSlice>,
+    /** Which radio an unmatched slice holds. Null on a class. */
+    val unmatched: RadioKind? = null,
 ) {
-    val id: String get() = kind?.name ?: "unmatched"
-    fun label(): String = kind?.label() ?: "Unmatched"
+    val id: String get() = kind?.name ?: unmatchedId(unmatched)
+    fun label(): String = kind?.label() ?: when (unmatched) {
+        RadioKind.WIFI -> "Unmatched Wi-Fi"
+        RadioKind.BLE -> "Unmatched Bluetooth"
+        null -> "Unmatched"
+    }
+
+    companion object {
+        fun unmatchedId(radio: RadioKind?): String =
+            if (radio == null) "unmatched" else "unmatched-${radio.name}"
+    }
 }
 
 data class OutlineReveal(
@@ -32,7 +43,7 @@ object ClassOutline {
      * Every class is present, even at 0, so the list does not jump as radios
      * appear and drop. Classes are A–Z by label. Signatures under a class
      * are A–Z by name. Dual-chip radios sit in every class they matched.
-     * Unmatched is always last. Radio order inside a bucket follows
+     * Unmatched Wi-Fi and unmatched Bluetooth are always last. Radio order inside a bucket follows
      * [devices] (Live sort).
      */
     fun of(
@@ -73,7 +84,9 @@ object ClassOutline {
         return SignatureClass.visible
             .sortedBy { it.label().lowercase() }
             .map { kind -> slice(kind, byClass[kind]) } +
-            ClassSlice(null, unmatched, emptyList())
+            RadioKind.entries.map { radio ->
+                ClassSlice(null, unmatched.filter { it.kind == radio }, emptyList(), radio)
+            }
     }
 
     fun multiClassCount(
@@ -89,7 +102,7 @@ object ClassOutline {
         classByFleetId: Map<String, SignatureClass>,
     ): OutlineReveal {
         if (device.fleetIds.isEmpty()) {
-            return OutlineReveal(setOf("unmatched"), emptySet())
+            return OutlineReveal(setOf(ClassSlice.unmatchedId(device.kind)), emptySet())
         }
         val classIds = LinkedHashSet<String>()
         val sigKeys = LinkedHashSet<String>()

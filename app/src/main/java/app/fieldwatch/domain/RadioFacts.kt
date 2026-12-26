@@ -103,6 +103,8 @@ data class RadioFacts(
      * Null means that beacon omitted it, so the last name stays.
      */
     val ciscoName: String? = null,
+    /** How a Biscuit's own check decided this may be Flock equipment. Null when it said nothing. */
+    val biscuitFlock: String? = null,
 ) {
     fun merge(newer: RadioFacts): RadioFacts = copy(
         txPowerDbm = newer.txPowerDbm ?: txPowerDbm,
@@ -155,6 +157,7 @@ data class RadioFacts(
         apRadios = newer.apRadios ?: apRadios,
         country = newer.country ?: country,
         ciscoName = newer.ciscoName ?: ciscoName,
+        biscuitFlock = BiscuitFlock.merge(biscuitFlock, newer.biscuitFlock),
     )
 
     companion object {

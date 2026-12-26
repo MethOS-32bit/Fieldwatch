@@ -1,5 +1,6 @@
 package app.fieldwatch.data
 
+import app.fieldwatch.domain.BiscuitFlock
 import app.fieldwatch.domain.Observation
 import app.fieldwatch.domain.OuiLookup
 import app.fieldwatch.domain.PresenceSpan
@@ -270,7 +271,11 @@ class DeviceStore(
         knownMatch: String? = null,
         knownDecode: String? = null,
     ) {
-        val labeled = if (ids == cur.fleetIds) cur else cur.copy(fleetIds = ids)
+        // A signature the user turned off or removed stays off.
+        val flock = BiscuitFlock.fleetId(cur.facts.biscuitFlock)
+            ?.takeIf { id -> id !in ids && fleets.any { it.id == id && it.enabled } }
+        val all = if (flock == null) ids else ids + flock
+        val labeled = if (all == cur.fleetIds) cur else cur.copy(fleetIds = all)
         val next = PayloadLocation.applySticky(labeled, fleets, fix).withLiveDecode(fleets)
         if (next !== cur) live[cur.key] = next
         matchStamp[next.key] = LabelStamp(
@@ -294,6 +299,7 @@ class DeviceStore(
             append(device.name)
             append('\u0001')
             append(if (device.hiddenSsid) 'H' else '-')
+            append(device.facts.biscuitFlock.orEmpty())
             append('\u0001')
             ies.forEach { append(it); append(',') }
             append('\u0001')

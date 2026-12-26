@@ -176,6 +176,7 @@ private fun biscuitRows(settings: AppSettings, biscuit: BiscuitState): List<Pair
     return listOf(
         LanguageText.text("biscuit.title") to biscuit.line(),
         LanguageText.text("biscuit.records") to biscuit.records.toString(),
+        LanguageText.text("biscuit.listen") to settings.biscuitListen.label() + " · " + biscuit.rateLine(),
     )
 }
 

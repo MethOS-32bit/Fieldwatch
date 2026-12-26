@@ -4,6 +4,7 @@ import java.io.ByteArrayOutputStream
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
+import kotlinx.serialization.Serializable
 
 /**
  * The text protocol a Biscuit (Ultra, Pro, Crumb, DIY) speaks over Bluetooth.
@@ -18,8 +19,6 @@ object BiscuitProtocol {
     const val COMMAND = "beb5483e-36e1-4688-b7f5-ea07361b26a8"
     const val RESPONSE = "beb5483e-36e1-4688-b7f5-ea07361b26a9"
 
-    /** 2.4 GHz Wi-Fi, 5 GHz Wi-Fi, and Bluetooth on one stream until it is stopped. */
-    const val START = "CMD:wardriveall:"
     const val STOP = "CMD:stopscan:"
 
     fun timeSync(now: OffsetDateTime = OffsetDateTime.now()): String =
@@ -46,8 +45,9 @@ object BiscuitProtocol {
         line.startsWith("DATA:BT:") -> heard(bluetooth(line.substring(8), node = false, at))
         line.startsWith("DATA:NODEBT:") -> heard(bluetooth(line.substring(12), node = true, at))
         line.startsWith("TIME:REQUEST") -> Line.TimeRequest
-        line.startsWith("RSP:wardriveall:") -> {
-            val result = line.substring(16).trim().trimEnd(':')
+        line.startsWith("DATA:FLOCK:") -> heard(flock(line.substring(11), at))
+        SCAN_REPLIES.any { line.startsWith(it) } -> {
+            val result = line.substring(line.indexOf(':', 4) + 1).trim().trimEnd(':')
             if (result.startsWith("OK", ignoreCase = true)) Line.Started else Line.Refused(result.take(80))
         }
         line.startsWith("STATUS:2:") -> Line.Started
@@ -120,6 +120,51 @@ object BiscuitProtocol {
             facts = if (classic) RadioFacts(addressType = "Public") else RadioFacts.Empty,
         )
     }
+
+    /**
+     * MAC,Name,RSSI,Serial,Method[,Radio]. The Biscuit's own check for Flock cameras.
+     * It also hears a camera that only probes for a network, which no AP record shows.
+     */
+    private fun flock(body: String, at: Long): Observation? {
+        var fields = body.split(',').map { it.trim() }
+        val said = fields.last().uppercase().takeIf { it == "WIFI" || it == "BLE" || it == "UNKNOWN" }
+        if (said != null) fields = fields.dropLast(1)
+        if (fields.size < 5) return null
+        val mac = address(fields[0]) ?: return null
+        val method = fields.last().uppercase().takeIf { METHOD.matches(it) } ?: return null
+        val implied = BiscuitFlock.radio(method)
+        val radio = when (said) {
+            "WIFI" -> RadioKind.WIFI
+            "BLE" -> RadioKind.BLE
+            "UNKNOWN" -> return null
+            else -> implied
+        } ?: return null
+        if (implied != null && implied != radio) return null
+        val rssi = signal(fields[fields.size - 3]) ?: return null
+        return Observation(
+            kind = radio,
+            mac = mac,
+            name = fields.subList(1, fields.size - 3).joinToString(","),
+            // WADDR1 names the receiver of a frame. The signal belongs to whoever sent it.
+            rssi = if (method == "WADDR1") NO_SIGNAL else rssi,
+            channel = 0,
+            frequencyMhz = 0,
+            hiddenSsid = false,
+            serviceUuids = emptyList(),
+            manufacturerId = null,
+            manufacturerDataHex = "",
+            rawHex = "",
+            extras = "",
+            at = at,
+            facts = RadioFacts(biscuitFlock = method),
+        )
+    }
+
+    private val SCAN_REPLIES = BiscuitListen.entries.map { "RSP:${it.word}:" }
+    private val METHOD = Regex("[A-Z0-9_]{1,16}")
+
+    /** [Rssi] reads this as not available. */
+    private const val NO_SIGNAL = 127
 
     /**
      * The payload field as advertisement structures.
@@ -206,6 +251,83 @@ class BiscuitLines(private val maxBytes: Int = 2_048) {
     }
 }
 
+/** What the Biscuit listens for. Fewer bands can come around sooner. */
+@Serializable
+enum class BiscuitListen(internal val word: String, val wifi: Boolean, val bluetooth: Boolean) {
+    /** 2.4 GHz Wi-Fi, 5 GHz Wi-Fi, Bluetooth, and the Biscuit's Flock check on one stream. */
+    ALL("wardriveall", true, true),
+    WIFI_24("wardrive", true, false),
+    WIFI_5("wardrive5g", true, false),
+    BLUETOOTH("btwardrive", false, true);
+
+    /** Runs until [BiscuitProtocol.STOP]. */
+    val command: String get() = "CMD:$word:"
+
+    fun hears(kind: RadioKind): Boolean = if (kind == RadioKind.WIFI) wifi else bluetooth
+
+    fun label(): String = when (this) {
+        ALL -> LanguageText.text("biscuit.listen.all")
+        WIFI_24 -> LanguageText.text("biscuit.listen.wifi24")
+        WIFI_5 -> LanguageText.text("biscuit.listen.wifi5")
+        BLUETOOTH -> LanguageText.text("biscuit.listen.bluetooth")
+    }
+}
+
+/**
+ * What a Biscuit's Flock method is worth. The Biscuit Shop rates MFR, NAME, and
+ * WPROBE as strong, and a serial-only name or an address prefix as a suspicion.
+ */
+object BiscuitFlock {
+    fun strong(method: String): Boolean = method == "MFR" || method == "NAME" || method == "WPROBE"
+
+    fun radio(method: String): RadioKind? = when (method) {
+        "WPROBE", "WADDR1", "WADDR2" -> RadioKind.WIFI
+        "MFR", "NAME", "SNAME" -> RadioKind.BLE
+        else -> null
+    }
+
+    /** A later weak method does not replace a strong one. */
+    fun merge(old: String?, newer: String?): String? =
+        if (newer == null || (old != null && strong(old) && !strong(newer))) old else newer
+
+    /**
+     * The signature a strong method stands for. NAME needs none, because the name
+     * itself is matched. A suspicion never labels a radio, so it never alerts.
+     */
+    fun fleetId(method: String?): String? = when (method) {
+        "WPROBE" -> "fleet-flock-cameras"
+        "MFR" -> "fleet-penguin"
+        else -> null
+    }
+
+    fun line(method: String): String = LanguageText.text(
+        if (strong(method)) "biscuit.flock.strong" else "biscuit.flock.weak",
+        mapOf("method" to method),
+    )
+}
+
+/** Records and different radios in the last minute, to compare one choice or place with another. */
+class BiscuitRate {
+    private val heard = ArrayDeque<Pair<Long, String>>()
+
+    fun reset() = heard.clear()
+
+    fun hear(at: Long, radio: String) {
+        heard.addLast(at to radio)
+        trim(at)
+    }
+
+    /** Records, then radios. */
+    fun lastMinute(now: Long): Pair<Int, Int> {
+        trim(now)
+        return heard.size to heard.mapTo(HashSet()) { it.second }.size
+    }
+
+    private fun trim(now: Long) {
+        while (heard.isNotEmpty() && (heard.first().first <= now - 60_000L || heard.size > 20_000)) heard.removeFirst()
+    }
+}
+
 enum class BiscuitPhase { OFF, BLUETOOTH_OFF, SEARCHING, CONNECTING, STARTING, LISTENING, RETRYING }
 
 data class BiscuitFound(val address: String, val rssi: Int)
@@ -214,6 +336,9 @@ data class BiscuitState(
     val phase: BiscuitPhase = BiscuitPhase.OFF,
     /** Records heard since the link came up. */
     val records: Long = 0L,
+    /** Records and different radios in the last minute. */
+    val minuteRecords: Int = 0,
+    val minuteRadios: Int = 0,
     /** The Biscuit's own words when it refused the scan. */
     val refusal: String = "",
     /** The Settings search. Separate from the scan's own search for the chosen Biscuit. */
@@ -221,6 +346,11 @@ data class BiscuitState(
     val found: List<BiscuitFound> = emptyList(),
 ) {
     val listening: Boolean get() = phase == BiscuitPhase.LISTENING
+
+    fun rateLine(): String = LanguageText.text(
+        "biscuit.rate",
+        mapOf("n" to minuteRecords.toString(), "radios" to minuteRadios.toString()),
+    )
 
     fun line(): String = when (phase) {
         BiscuitPhase.OFF -> LanguageText.text("biscuit.state.off")

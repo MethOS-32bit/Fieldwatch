@@ -122,6 +122,7 @@ object SettingsExchange {
                     bleHearAdvertisement = local.settings.bleHearAdvertisement,
                     biscuitOn = local.settings.biscuitOn,
                     biscuitAddress = local.settings.biscuitAddress,
+                    biscuitListen = local.settings.biscuitListen,
                     alertFeed = local.settings.alertFeed,
                     alertFeedPackage = local.settings.alertFeedPackage,
                     alertFeedToken = local.settings.alertFeedToken,

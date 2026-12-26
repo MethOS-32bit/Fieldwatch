@@ -101,7 +101,7 @@ class SettingsExchangeTest {
 
     @Test
     fun importKeepsThisPhonesBiscuit() {
-        val local = localConfig(settings = AppSettings(biscuitOn = true, biscuitAddress = "AA:BB:CC:00:11:22"))
+        val local = localConfig(settings = AppSettings(biscuitOn = true, biscuitAddress = "AA:BB:CC:00:11:22", biscuitListen = BiscuitListen.BLUETOOTH))
         val pack = SettingsExchange.pack(
             settings = AppSettings(biscuitOn = false, biscuitAddress = "11:22:33:44:55:66"),
             filter = FilterState(),
@@ -114,6 +114,7 @@ class SettingsExchangeTest {
         val next = SettingsExchange.apply(local, pack).first.settings
         assertTrue(next.biscuitOn)
         assertEquals("AA:BB:CC:00:11:22", next.biscuitAddress)
+        assertEquals(BiscuitListen.BLUETOOTH, next.biscuitListen)
     }
 
     @Test

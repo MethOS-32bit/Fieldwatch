@@ -14,10 +14,11 @@ While **Hear through the Biscuit** is on, the phone's Wi-Fi and Bluetooth scans 
 ### What to know
 
 - The Biscuit runs its combined `wardriveall` scan: 2.4 GHz Wi-Fi, 5 GHz Wi-Fi, and Bluetooth.
+- **Listen for** on the Biscuit card narrows that to 2.4 GHz Wi-Fi, 5 GHz Wi-Fi, or Bluetooth. That can refresh faster, and the rest goes unheard. The last-minute counts on the card let you compare.
 - Signal strength is what the Biscuit hears. The location on each row is the phone's GPS, so keep the two together.
 - The Biscuit sends name, address, channel, signal, and security for Wi-Fi, and manufacturer data for Bluetooth. Signatures that need vendor elements, service UUIDs, or service data match only with the phone's radios. That includes drone Remote ID.
 - The Wi-Fi beacon flood check and the Wireshark Bluetooth export need the phone's radios too.
-- The Biscuit's own `DATA:FLOCK` records are not used. Fieldwatch matches its own signatures.
+- The Biscuit's own Flock check runs only while it listens for everything. A strong match gets a signature. A weak hint, such as an address prefix, shows only on the radio page.
 - Any device that speaks the [Biscuit Shop's documented protocol](https://codehedge.github.io/Biscuit-Wiki/3rd-party-integration/wardrive.html) should work, such as a Pro, Crumb, or DIY.
 
 The rest of this page is from the original project.

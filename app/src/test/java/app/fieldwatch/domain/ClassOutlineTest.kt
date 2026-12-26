@@ -22,8 +22,8 @@ class ClassOutlineTest {
         val drone = radio("d", "fleet-dji")
         val unnamed = radio("u")
         val slices = ClassOutline.of(listOf(goproA, goproB, osmo, drone, unnamed), classBy)
-        assertEquals(SignatureClass.visible.size + 1, slices.size)
-        val expected = SignatureClass.visible.sortedBy { it.label().lowercase() } + null
+        assertEquals(SignatureClass.visible.size + 2, slices.size)
+        val expected = SignatureClass.visible.sortedBy { it.label().lowercase() } + listOf(null, null)
         assertEquals(expected, slices.map { it.kind })
         val cameras = slices.first { it.kind == SignatureClass.CAMERA }
         val drones = slices.first { it.kind == SignatureClass.DRONE }
@@ -32,16 +32,29 @@ class ClassOutlineTest {
         assertEquals(2, cameras.signatures.first { it.fleetId == "fleet-gopro" }.radios.size)
         assertEquals(1, drones.radios.size)
         assertEquals(0, slices.first { it.kind == SignatureClass.FINDER }.radios.size)
-        assertEquals("Unmatched", slices.last().label())
+        assertEquals(listOf("Unmatched Wi-Fi", "Unmatched Bluetooth"), slices.takeLast(2).map { it.label() })
         assertEquals(1, slices.last().radios.size)
         assertTrue(slices.last().signatures.isEmpty())
+    }
+
+    @Test
+    fun unmatchedWifiAndBluetoothAreSeparateGroups() {
+        val slices = ClassOutline.of(listOf(wifi("w1", "Cafe", -80), radio("b"), wifi("w2", "Home", -40)), classBy)
+        val (net, blue) = slices.takeLast(2)
+        assertEquals(listOf("w1", "w2"), net.radios.map { it.key })
+        assertEquals(listOf("b"), blue.radios.map { it.key })
+        assertEquals(slices.size, slices.map { it.id }.toSet().size)
+        // A jump to a radio opens only its own group.
+        assertEquals(setOf(net.id), ClassOutline.reveal(net.radios[0], classBy).classIds)
+        assertEquals(setOf(blue.id), ClassOutline.reveal(blue.radios[0], classBy).classIds)
+        assertNull(ClassOutline.radioItemIndex(slices, setOf(blue.id), emptySet(), "w1"))
     }
 
     @Test
     fun dualChipRadioCountsInEachClassOnce() {
         val dual = radio("x", "fleet-tapo", "fleet-tplink")
         val slices = ClassOutline.of(listOf(dual), classBy)
-        assertEquals(SignatureClass.visible.size + 1, slices.size)
+        assertEquals(SignatureClass.visible.size + 2, slices.size)
         assertEquals(1, slices.first { it.kind == SignatureClass.CAMERA }.radios.size)
         assertEquals(1, slices.first { it.kind == SignatureClass.ISP }.radios.size)
         assertEquals(1, ClassOutline.multiClassCount(listOf(dual), classBy))
@@ -52,12 +65,12 @@ class ClassOutlineTest {
     @Test
     fun emptyAndAllUnmatchedKeepEveryClass() {
         val empty = ClassOutline.of(emptyList(), classBy)
-        assertEquals(SignatureClass.visible.size + 1, empty.size)
-        assertTrue(empty.dropLast(1).all { it.radios.isEmpty() })
+        assertEquals(SignatureClass.visible.size + 2, empty.size)
+        assertTrue(empty.dropLast(2).all { it.radios.isEmpty() })
         assertNull(empty.last().kind)
         val only = radio("u")
         val slices = ClassOutline.of(listOf(only), classBy)
-        assertEquals(SignatureClass.visible.size + 1, slices.size)
+        assertEquals(SignatureClass.visible.size + 2, slices.size)
         assertEquals(1, slices.last().radios.size)
         assertEquals(0, ClassOutline.multiClassCount(listOf(only), classBy))
     }
@@ -100,11 +113,11 @@ class ClassOutlineTest {
     @Test
     fun classesAreAlphabeticalByLabelUnmatchedLast() {
         val slices = ClassOutline.of(emptyList(), classBy)
-        val labels = slices.dropLast(1).map { it.label() }
+        val labels = slices.dropLast(2).map { it.label() }
         assertEquals(labels.sortedBy { it.lowercase() }, labels)
         assertEquals("Access control", labels.first())
         assertEquals("Wearables", labels.last())
-        assertEquals("Unmatched", slices.last().label())
+        assertEquals(listOf("Unmatched Wi-Fi", "Unmatched Bluetooth"), slices.takeLast(2).map { it.label() })
         assertTrue(labels.none { it == "Body-worn" })
     }
 
@@ -135,7 +148,7 @@ class ClassOutlineTest {
     @Test
     fun revealUnmatchedOpensUnmatchedOnly() {
         val r = ClassOutline.reveal(radio("u"), classBy)
-        assertEquals(setOf("unmatched"), r.classIds)
+        assertEquals(setOf("unmatched-BLE"), r.classIds)
         assertTrue(r.sigKeys.isEmpty())
     }
 
@@ -185,13 +198,13 @@ class ClassOutlineTest {
     fun radioItemIndexFindsOpenedUnmatchedRow() {
         val unnamed = radio("u")
         val slices = ClassOutline.of(listOf(unnamed), classBy)
-        val expected = 1 + SignatureClass.visible.size + 1
+        val expected = 1 + SignatureClass.visible.size + 2
         assertEquals(
             expected,
-            ClassOutline.radioItemIndex(slices, setOf("unmatched"), emptySet(), "u"),
+            ClassOutline.radioItemIndex(slices, setOf("unmatched-BLE"), emptySet(), "u"),
         )
-        val snap = ClassOutline.outlineSnap(slices, setOf("unmatched"), emptySet(), "u")
-        assertEquals(1 + SignatureClass.visible.size, snap!!.classIndex)
+        val snap = ClassOutline.outlineSnap(slices, setOf("unmatched-BLE"), emptySet(), "u")
+        assertEquals(1 + SignatureClass.visible.size + 1, snap!!.classIndex)
         assertEquals(null, snap.signatureIndex)
         assertEquals(expected, snap.radioIndex)
     }

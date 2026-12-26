@@ -911,7 +911,7 @@ private fun ClassOutlineView(
         ) ?: return@LaunchedEffect
         listState.scrollOutlineToRadio(snap)
     }
-    val unmatched = slices.firstOrNull { it.kind == null }?.radios?.size ?: 0
+    val unmatched = slices.filter { it.kind == null }.sumOf { it.radios.size }
     @Composable
     fun radioAt(device: Sighting, start: Int) {
         Box(Modifier.padding(start = start.dp)) {
@@ -1034,7 +1034,7 @@ private fun ClassOutlineView(
             }
             if (slice.id !in openClasses) return@forEach
             if (slice.kind == null) {
-                classRadios(slice.radios, "u", 16)
+                classRadios(slice.radios, "u-${slice.id}", 16)
             } else {
                 slice.signatures.forEach { sig ->
                     val sigKey = "${slice.id}/${sig.fleetId}"

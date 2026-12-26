@@ -84,6 +84,62 @@ class BiscuitProtocolTest {
     }
 
     @Test
+    fun eachChoiceHasItsOwnCommandAndReply() {
+        assertEquals(
+            listOf("CMD:wardriveall:", "CMD:wardrive:", "CMD:wardrive5g:", "CMD:btwardrive:"),
+            BiscuitListen.entries.map { it.command },
+        )
+        BiscuitListen.entries.forEach {
+            val reply = it.command.replace("CMD", "RSP")
+            assertEquals(BiscuitProtocol.Line.Started, line(reply + "OK"))
+            assertEquals(BiscuitProtocol.Line.Refused("UNKNOWN"), line(reply + "UNKNOWN"))
+        }
+    }
+
+    @Test
+    fun flockRecords() {
+        val probe = heard("DATA:FLOCK:11:22:33:44:55:66,,-60,,WPROBE,WIFI")
+        assertEquals(RadioKind.WIFI, probe.kind)
+        assertEquals("", probe.name)
+        assertEquals(-60, probe.rssi)
+        assertEquals("WPROBE", probe.facts.biscuitFlock)
+        val named = heard("DATA:FLOCK:11:22:33:44:55:66,FS Ext Battery,-71,,NAME")
+        assertEquals(RadioKind.BLE, named.kind)
+        assertEquals("FS Ext Battery", named.name)
+        assertEquals(RadioKind.WIFI, heard("DATA:FLOCK:B4:1E:52:AA:BB:CC,x,-58,9876543210,OUI,WIFI").kind)
+        // The signal of a frame sent to this radio is not this radio's signal.
+        assertTrue(!Rssi.measured(heard("DATA:FLOCK:11:22:33:44:55:66,,-60,,WADDR1,WIFI").rssi))
+    }
+
+    @Test
+    fun aFlockRecordWithoutAClearRadioIsDropped() {
+        listOf(
+            "DATA:FLOCK:B4:1E:52:AA:BB:CC,Penguin-9876543210,-58,9876543210,OUI",
+            "DATA:FLOCK:B4:1E:52:AA:BB:CC,,-58,,WPROBE,UNKNOWN",
+            "DATA:FLOCK:B4:1E:52:AA:BB:CC,,-58,,WPROBE,BLE",
+            "DATA:FLOCK:B4:1E:52:AA:BB:CC,,loud,,WPROBE,WIFI",
+        ).forEach { assertEquals(it, BiscuitProtocol.Line.Other, line(it)) }
+    }
+
+    @Test
+    fun aWeakFlockHintDoesNotReplaceAStrongOne() {
+        assertEquals("WPROBE", BiscuitFlock.merge("WPROBE", "SOUI"))
+        assertEquals("WPROBE", BiscuitFlock.merge("SOUI", "WPROBE"))
+        assertEquals("MFR", BiscuitFlock.merge("MFR", null))
+    }
+
+    @Test
+    fun rateCountsOneMinute() {
+        val rate = BiscuitRate()
+        rate.hear(0L, "a")
+        rate.hear(30_000L, "a")
+        rate.hear(40_000L, "b")
+        assertEquals(3 to 2, rate.lastMinute(59_999L))
+        assertEquals(2 to 2, rate.lastMinute(60_000L))
+        assertEquals(0 to 0, rate.lastMinute(200_000L))
+    }
+
+    @Test
     fun timeSyncHasAnOffset() {
         assertEquals(
             "TIME:SYNC:2026-05-01T14:30:00-04:00:",

@@ -1598,6 +1598,8 @@ data class AppSettings(
     val biscuitOn: Boolean = false,
     /** The Biscuit chosen on this phone. Blank until one is chosen. */
     val biscuitAddress: String = "",
+    /** What the Biscuit listens for. A settings pack cannot change it. */
+    val biscuitListen: BiscuitListen = BiscuitListen.ALL,
     val loggingEnabled: Boolean = true,
     val logFormat: LogFormat = LogFormat.CSV,
     val logRotateKb: Int = 1024,

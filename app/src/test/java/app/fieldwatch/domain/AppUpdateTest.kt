@@ -26,6 +26,8 @@ class AppUpdateTest {
     @Test
     fun thePublishedNotesFileIsThisVersion() {
         val published = listOf(
+            "Unmatched Wi-Fi and unmatched Bluetooth are separate. By class lists them as two groups, each with its own count.",
+            "Faster Biscuit scans. Choose everything, 2.4 GHz Wi-Fi, 5 GHz Wi-Fi, or Bluetooth, see records and radios for the last minute, and use the Biscuit's own Flock check.",
             "Hear through a Biscuit. Wi-Fi and Bluetooth come from a Biscuit Ultra, Pro, Crumb, or DIY instead of this phone's radios. Turn it on under Settings, Scanning.",
             "Link rotating Bluetooth addresses. When a radio switches to a new random address, Fieldwatch looks for a clear match to the earlier one and links them on the live list and sit report. If the only Find My tag with you rotates, the tracking warning stays on it and keeps the time counted.",
             "Faster live map controls. Adds two close-in views that follow your position plus the full path. Double-tap to toggle views, and tap outside a button to close the menu.",
@@ -42,7 +44,7 @@ class AppUpdateTest {
             "51 new radio signatures (559 total, up from 508).",
         ).joinToString("\n\n")
         val file = listOf(File("dist/app-update.json"), File("../dist/app-update.json")).first { it.isFile }
-        assertEquals(AppUpdateNote(63, "1.2.8", published), AppUpdate.parse(file.readText()))
+        assertEquals(AppUpdateNote(64, "1.2.9", published), AppUpdate.parse(file.readText()))
     }
 
     @Test

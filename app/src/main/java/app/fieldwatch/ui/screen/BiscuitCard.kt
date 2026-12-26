@@ -1,5 +1,8 @@
 package app.fieldwatch.ui.screen
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
@@ -11,17 +14,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.fieldwatch.FieldwatchApp
 import app.fieldwatch.domain.AppSettings
+import app.fieldwatch.domain.BiscuitListen
 import app.fieldwatch.domain.LanguageText
 import app.fieldwatch.domain.biscuitSource
 import app.fieldwatch.ui.FieldwatchViewModel
 import app.fieldwatch.ui.component.FieldwatchActionButton
+import app.fieldwatch.ui.component.FieldwatchFilterChip
 import app.fieldwatch.ui.component.FieldwatchSwitch
 import app.fieldwatch.ui.component.SectionCard
 
 /** Settings, Scanning: choose a Biscuit and hear through it instead of this phone. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun BiscuitCard(settings: AppSettings, vm: FieldwatchViewModel) {
     val radio = (LocalContext.current.applicationContext as FieldwatchApp).biscuit
@@ -41,10 +48,26 @@ internal fun BiscuitCard(settings: AppSettings, vm: FieldwatchViewModel) {
                 Text(state.line())
                 if (state.records > 0L) {
                     Text(LanguageText.text("biscuit.records") + "  ·  " + state.records)
+                    Text(state.rateLine())
                 }
                 if (state.refusal.isNotBlank()) {
                     Text(LanguageText.text("biscuit.refused") + " " + state.refusal)
                 }
+                Text(LanguageText.text("biscuit.listen"))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    BiscuitListen.entries.forEach { choice ->
+                        FieldwatchFilterChip(
+                            selected = settings.biscuitListen == choice,
+                            onClick = { vm.updateSettings { it.copy(biscuitListen = choice) } },
+                            label = { Text(choice.label()) },
+                        )
+                    }
+                }
+                Text(
+                    LanguageText.text("biscuit.listen.note"),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             TextButton(onClick = {
                 vm.updateSettings { it.copy(biscuitOn = false, biscuitAddress = "") }
