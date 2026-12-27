@@ -1110,6 +1110,7 @@ internal object LanguageAddedIn {
         put("distance.indoors", "1.3.0")
         put("distance.note", "1.3.0")
         put("distance.range", "1.3.0")
+        put("distance.closest", "1.3.1")
         put("distance.basis.beacon", "1.3.0")
         put("distance.basis.claimed", "1.3.0")
         put("distance.basis.typical", "1.3.0")

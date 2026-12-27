@@ -1,5 +1,7 @@
 package app.fieldwatch.ui.screen
 
+import app.fieldwatch.domain.DistanceGuess
+import app.fieldwatch.ui.component.LocalSurroundings
 import app.fieldwatch.ui.component.distanceGuess
 import app.fieldwatch.domain.AddressLink
 import app.fieldwatch.domain.Geo
@@ -1030,6 +1032,9 @@ private fun ClassOutlineView(
                     expanded = slice.id in openClasses,
                     empty = slice.radios.isEmpty(),
                     glyph = ClassGlyphs.of(slice.kind),
+                    closest = LocalSurroundings.current?.let { where ->
+                        remember(slice.radios, where) { DistanceGuess.closest(slice.radios, where) }
+                    }?.short(),
                     onToggle = { vm.toggleOutlineClass(slice.id) },
                 )
             }
@@ -1070,6 +1075,7 @@ private fun OutlineGroupRow(
     empty: Boolean = false,
     glyph: ImageVector? = null,
     mapped: Boolean = false,
+    closest: String? = null,
     onToggle: () -> Unit,
 ) {
     val mute = MaterialTheme.colorScheme.onSurfaceVariant
@@ -1140,11 +1146,21 @@ private fun OutlineGroupRow(
                     )
                 }
             }
-            Text(
-                if (expanded) "▾  $count" else "▸  $count",
-                style = compactLine(14.sp, 16.sp, FontWeight.Bold).copy(fontFamily = FontFamily.Monospace),
-                color = if (empty) mute else accent,
-            )
+            Column(horizontalAlignment = Alignment.End) {
+                Text(
+                    if (expanded) "▾  $count" else "▸  $count",
+                    style = compactLine(14.sp, 16.sp, FontWeight.Bold).copy(fontFamily = FontFamily.Monospace),
+                    color = if (empty) mute else accent,
+                )
+                if (closest != null) {
+                    Text(
+                        LanguageText.text("distance.closest", mapOf("n" to closest)),
+                        style = compactLine(11.sp, 13.sp),
+                        color = mute,
+                        maxLines = 1,
+                    )
+                }
+            }
         }
     }
 }

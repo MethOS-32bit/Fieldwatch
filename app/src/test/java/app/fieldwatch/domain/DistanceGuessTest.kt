@@ -81,6 +81,18 @@ class DistanceGuessTest {
     }
 
     @Test
+    fun closestSkipsRadiosWithoutASignal() {
+        val near = heard(RadioKind.BLE, -59)
+        val far = heard(RadioKind.BLE, -79)
+        val unread = heard(RadioKind.BLE, 127)
+        fun closest(vararg radios: Sighting) = DistanceGuess.closest(radios.toList(), Surroundings.OPEN)
+        assertEquals(1.0, closest(far, near, unread)!!.meters, 0.001)
+        assertEquals(10.0, closest(near.copy(gone = true), far)!!.meters, 0.001)
+        assertNull(closest(unread))
+        assertNull(closest())
+    }
+
+    @Test
     fun wording() {
         assertEquals("<1 m", DistanceGuess.text(0.4))
         assertEquals("42 m", DistanceGuess.text(42.4))

@@ -63,6 +63,10 @@ data class DistanceGuess(val meters: Double, val low: Double, val high: Double, 
             return DistanceGuess(meters, meters / spread, meters * spread, basis)
         }
 
+        /** The nearest of [devices]. Radios no longer heard, or never measured, do not count. */
+        fun closest(devices: List<Sighting>, surroundings: Surroundings): DistanceGuess? =
+            devices.mapNotNull { of(it, surroundings) }.minByOrNull { it.meters }
+
         /** The middle of the last few seconds, so one odd reading does not move it. */
         private fun steady(device: Sighting): Double? {
             val recent = device.rssiHistory

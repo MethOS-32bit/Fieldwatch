@@ -258,6 +258,7 @@ private fun buildLines(): List<EnglishLine> = listOf(
     en("distance.indoors", "Indoors", LanguageSlot.CONTROL),
     en("distance.note", "A guess from signal strength. Walls, bodies, and a stronger or weaker radio change it. While a Biscuit is in use, it is the distance from the Biscuit.", LanguageSlot.BODY),
     en("distance.range", "{n}, likely {low} to {high}", LanguageSlot.CONTROL),
+    en("distance.closest", "closest {n}", LanguageSlot.CONTROL),
     en("distance.basis.beacon", "From the strength this beacon states for 1 m.", LanguageSlot.BODY),
     en("distance.basis.claimed", "From the transmit power this radio claims.", LanguageSlot.BODY),
     en("distance.basis.typical", "From a typical transmit power. This radio's own is not known.", LanguageSlot.BODY),
