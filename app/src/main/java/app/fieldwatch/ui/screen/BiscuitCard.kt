@@ -64,7 +64,24 @@ internal fun BiscuitCard(settings: AppSettings, vm: FieldwatchViewModel) {
                     }
                 }
                 Text(
-                    LanguageText.text("biscuit.listen.note"),
+                    LanguageText.text(
+                        if (settings.biscuitListen == BiscuitListen.CLIENTS) "biscuit.listen.clients.note"
+                        else "biscuit.listen.note",
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(LanguageText.text("biscuit.fill"), Modifier.weight(1f))
+                    FieldwatchSwitch(
+                        settings.biscuitFill,
+                        { on -> vm.updateSettings { it.copy(biscuitFill = on) } },
+                        enabled = settings.biscuitListen.bluetooth,
+                    )
+                }
+                if (settings.biscuitFill && settings.biscuitListen.bluetooth) Text(state.filledLine())
+                Text(
+                    LanguageText.text("biscuit.fill.note"),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

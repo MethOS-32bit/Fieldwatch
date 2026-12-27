@@ -100,6 +100,9 @@ data class SitRadio(
     val frequencyMhz: Int = 0,
     val randomized: Boolean = false,
     val hiddenSsid: Boolean = false,
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val wifiClient: Boolean = false,
     val gone: Boolean = false,
     val extraAttention: Boolean = false,
     val payloadLat: Double? = null,
@@ -226,6 +229,7 @@ data class SitRadio(
         payloadOpPhoneLat = payloadOpPhoneLat,
         payloadOpPhoneLon = payloadOpPhoneLon,
         facts = RadioFacts(
+            wifiClient = if (wifiClient) WifiClient() else null,
             advertisingSid = advertisingSid,
             legacyAdvertising = legacyAdvertising,
             advertisementCutShort = advertisementCutShort,
@@ -249,6 +253,7 @@ data class SitRadio(
             frequencyMhz = device.frequencyMhz,
             randomized = device.randomized,
             hiddenSsid = device.hiddenSsid,
+            wifiClient = device.isWifiClient,
             gone = device.gone,
             extraAttention = device.attentionNotes(fleets).isNotEmpty(),
             payloadLat = device.payloadLat,
@@ -1011,6 +1016,7 @@ class SitSession(
             frequencyMhz = if (next.frequencyMhz > 0) next.frequencyMhz else old.frequencyMhz,
             randomized = old.randomized || next.randomized,
             hiddenSsid = old.hiddenSsid || next.hiddenSsid,
+            wifiClient = old.wifiClient && next.isWifiClient,
             gone = next.gone,
             extraAttention = extra,
             payloadLat = next.payloadLat ?: old.payloadLat,

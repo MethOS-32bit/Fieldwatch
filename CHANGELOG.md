@@ -4,6 +4,13 @@ Newest first. This is Fieldwatch (`app.fieldwatch`). Each build below is what Se
 
 Fieldwatch continues the Spectre 1.2.14 field build under a new name, application id, and the MIT License. It does not replace Spectre on a phone.
 
+## 1.5.0 (Fieldwatch Biscuit fork) — 28 December 2026
+
+- Listen for has a new choice, Wi-Fi clients. It lists phones, laptops, cameras, and other devices while they use a Wi-Fi network, with the network each one talks to. By class has a group for the unmatched ones. Access points are only learned, not listed. The Biscuit takes turns: 20 seconds to learn the networks, then 100 seconds for the clients.
+- A client is marked CLIENT in logs, stays a client in a sit, and is left out of WiGLE files.
+- While a Biscuit is in use, this phone also listens for Bluetooth and adds services, service data, manufacturer data, and other details to the radios the Biscuit hears. Signal, distance, and presence stay the Biscuit's. Add details from this phone turns it off.
+- A Bluetooth address from a Biscuit is checked against the maker list, so most random addresses are recognized. Link the earlier address works with more of them.
+
 ## 1.3.1 (Fieldwatch Biscuit fork) — 27 December 2026
 
 - By class shows the closest estimated distance on each class, open or closed. It follows the Estimated distance setting.

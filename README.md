@@ -9,16 +9,16 @@
 3. Tap your Biscuit in the list. Every Biscuit has the same name, so go by the address and the strongest signal.
 4. Start the scan. The card says **Hearing through the Biscuit** and counts its records. Diagnostics shows the same.
 
-While **Hear through the Biscuit** is on, the phone's Wi-Fi and Bluetooth scans stay off. If the link drops, the app says so and keeps trying. It does not go back to the phone's radios by itself. Turn the switch off for that.
+While **Hear through the Biscuit** is on, the Biscuit decides what is on the list. The phone's Wi-Fi scan stays off. Its Bluetooth scan only adds details to radios the Biscuit hears, and **Add details from this phone** turns that off. If the link drops, the app says so and keeps trying. It does not go back to the phone's radios by itself. Turn the switch off for that.
 
 ### What to know
 
 - The Biscuit runs its combined `wardriveall` scan: 2.4 GHz Wi-Fi, 5 GHz Wi-Fi, and Bluetooth.
 - **Listen for** on the Biscuit card narrows that to 2.4 GHz Wi-Fi, 5 GHz Wi-Fi, or Bluetooth. That can refresh faster, and the rest goes unheard. The last-minute counts on the card let you compare.
+- **Wi-Fi clients**, also under **Listen for**, lists devices while they use a Wi-Fi network: phones, laptops, cameras. It takes turns, 20 seconds to learn the networks nearby and then 100 seconds for the clients, so the first ones take about half a minute. Only a device that sends something shows up, and many change their address from network to network.
 - **Estimated distance** turns signal strength into rough meters from the Biscuit. Treat it as near, middling, or far. Set Open, Street, or Indoors to suit the place.
 - Signal strength is what the Biscuit hears. The location on each row is the phone's GPS, so keep the two together.
-- The Biscuit sends name, address, channel, signal, and security for Wi-Fi, and manufacturer data for Bluetooth. Signatures that need vendor elements, service UUIDs, or service data match only with the phone's radios. That includes drone Remote ID.
-- The Wi-Fi beacon flood check and the Wireshark Bluetooth export need the phone's radios too.
+- The Biscuit sends name, address, channel, signal, and security for Wi-Fi, and name, address, and signal for Bluetooth. Its documents also allow manufacturer data, but the Biscuit Ultra checked so far sent none. The phone adds the rest of a Bluetooth advertisement, such as manufacturer data, service data, and Bluetooth Remote ID, when it hears the same radio. Wi-Fi signatures that need vendor elements, Wi-Fi Remote ID, and the Wi-Fi beacon flood check work only without the Biscuit.
 - The Biscuit's own Flock check runs only while it listens for everything. A strong match gets a signature. A weak hint, such as an address prefix, shows only on the radio page.
 - Any device that speaks the [Biscuit Shop's documented protocol](https://codehedge.github.io/Biscuit-Wiki/3rd-party-integration/wardrive.html) should work, such as a Pro, Crumb, or DIY.
 

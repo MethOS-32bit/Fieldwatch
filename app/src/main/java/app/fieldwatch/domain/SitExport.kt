@@ -79,6 +79,7 @@ object SitExport {
             obj.put("frequency_mhz", d.frequencyMhz)
             obj.put("randomized", d.randomized)
             obj.put("hidden", d.hiddenSsid)
+            if (d.isWifiClient) obj.put("client", true)
             obj.put("first_seen", iso(d.firstSeen))
             obj.put("last_seen", iso(d.lastSeen))
             obj.put("hits", d.hitCount)
@@ -123,6 +124,7 @@ object SitExport {
             frequencyMhz = d.frequencyMhz,
             latitude = pin.lat,
             longitude = pin.lon,
+            wifiClient = d.isWifiClient,
         )
     }
 

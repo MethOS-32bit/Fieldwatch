@@ -19,6 +19,8 @@ import android.os.HandlerThread
 import android.os.ParcelUuid
 import android.os.SystemClock
 import android.util.Log
+import app.fieldwatch.domain.BiscuitFill
+import app.fieldwatch.domain.WifiClients
 import app.fieldwatch.domain.BiscuitFound
 import app.fieldwatch.domain.BiscuitLines
 import app.fieldwatch.domain.BiscuitListen
@@ -72,6 +74,11 @@ class BiscuitRadio(private val context: Context) {
     private var records = 0L
     private var countedAt = 0L
     private val rate = BiscuitRate()
+    private val fill = BiscuitFill()
+    private val clients = WifiClients()
+    /** [BiscuitListen.CLIENTS] takes turns: which networks are here, then who uses them. */
+    private var learning = true
+    private var turnAt = 0L
 
     private val hitLock = Any()
     private val bleHits = ArrayDeque<Long>()
@@ -84,6 +91,7 @@ class BiscuitRadio(private val context: Context) {
         if (wanted == address) {
             if (changed && command != null) {
                 rate.reset()
+                learning = true
                 phase(BiscuitPhase.STARTING)
                 write(BiscuitProtocol.STOP)
                 restartScan(RESTART_MS)
@@ -95,6 +103,9 @@ class BiscuitRadio(private val context: Context) {
         failures = 0
         search()
     }
+
+    /** What this phone's own scan heard. Returns a row update when it adds something. Safe on any thread. */
+    fun phoneHeard(observation: Observation): Observation? = fill.phone(observation)
 
     fun stop() = post {
         if (wanted == null) return@post
@@ -225,8 +236,9 @@ class BiscuitRadio(private val context: Context) {
         lines.reset()
         records = 0L
         rate.reset()
+        fill.reset()
         restarting = false
-        _state.update { it.copy(records = 0L, minuteRecords = 0, minuteRadios = 0, refusal = "") }
+        _state.update { it.copy(records = 0L, minuteRecords = 0, minuteRadios = 0, filled = 0, refusal = "") }
         gatt = runCatching {
             device.connectGatt(
                 context,
@@ -353,9 +365,10 @@ class BiscuitRadio(private val context: Context) {
     private fun begin() {
         bonding = false
         linkTimeout(SETUP_MS)
+        learning = true
         later({
             syncTime()
-            write(listen.command)
+            write(scanCommand())
         }, LINK, SETTLE_MS)
     }
 
@@ -363,14 +376,19 @@ class BiscuitRadio(private val context: Context) {
         val now = System.currentTimeMillis()
         when (val parsed = BiscuitProtocol.parse(line, now)) {
             is BiscuitProtocol.Line.Heard -> {
-                val deliver = sink ?: return
+                if (sink == null) return
                 listening()
-                lastRecordAt = SystemClock.elapsedRealtime()
-                if (parsed.observation.kind == RadioKind.BLE) recordHit(now)
-                records++
-                rate.hear(lastRecordAt, parsed.observation.mac)
-                if (lastRecordAt - countedAt >= COUNT_MS) count()
-                deliver(BleAdParser.decoded(parsed.observation))
+                val record = parsed.observation
+                // A Flock record can be a camera looking for a network, not a network.
+                val wasClient = record.kind == RadioKind.WIFI && record.facts.biscuitFlock == null &&
+                    clients.network(record)
+                deliver(record.takeIf { listen != BiscuitListen.CLIENTS || wasClient }, now)
+            }
+            is BiscuitProtocol.Line.Station -> {
+                // One still on its way after a change of choice is not wanted.
+                if (sink == null || listen != BiscuitListen.CLIENTS) return
+                listening()
+                deliver(clients.client(parsed), now)
             }
             BiscuitProtocol.Line.TimeRequest -> syncTime()
             BiscuitProtocol.Line.Started -> if (wanted != null) listening()
@@ -390,10 +408,26 @@ class BiscuitRadio(private val context: Context) {
         }
     }
 
+    /** Counts a record, and passes it on unless it only taught something. */
+    private fun deliver(record: Observation?, now: Long) {
+        lastRecordAt = SystemClock.elapsedRealtime()
+        records++
+        if (record != null) {
+            if (record.kind == RadioKind.BLE) recordHit(now)
+            rate.hear(lastRecordAt, record.mac)
+        }
+        if (lastRecordAt - countedAt >= COUNT_MS) count()
+        if (record != null) sink?.invoke(fill.heard(BleAdParser.decoded(record)))
+    }
+
+    private fun scanCommand(): String =
+        if (listen == BiscuitListen.CLIENTS && learning) BiscuitListen.ALL.command else listen.command
+
     private fun listening() {
         if (_state.value.listening || restarting) return
         failures = 0
         lastRecordAt = SystemClock.elapsedRealtime()
+        turnAt = lastRecordAt
         phase(BiscuitPhase.LISTENING)
         handler.removeCallbacksAndMessages(LINK)
         watch()
@@ -409,6 +443,7 @@ class BiscuitRadio(private val context: Context) {
                 records = records,
                 minuteRecords = heard,
                 minuteRadios = radios,
+                filled = fill.filled,
                 refusal = if (it.listening) "" else it.refusal,
             )
         }
@@ -425,6 +460,13 @@ class BiscuitRadio(private val context: Context) {
                 phase(BiscuitPhase.STARTING)
                 write(BiscuitProtocol.STOP)
                 restartScan(RESTART_MS)
+            } else if (listen == BiscuitListen.CLIENTS &&
+                SystemClock.elapsedRealtime() - turnAt >= (if (learning) LEARN_MS else CLIENTS_MS)
+            ) {
+                learning = !learning
+                phase(BiscuitPhase.STARTING)
+                write(BiscuitProtocol.STOP)
+                restartScan(RESTART_MS)
             } else {
                 watch()
             }
@@ -436,7 +478,7 @@ class BiscuitRadio(private val context: Context) {
         linkTimeout(waitMs + SETUP_MS)
         later({
             restarting = false
-            write(listen.command)
+            write(scanCommand())
         }, LINK, waitMs)
     }
 
@@ -553,6 +595,9 @@ class BiscuitRadio(private val context: Context) {
         const val REFUSED_RETRY_MS = 5_000L
         const val COUNT_MS = 1_000L
         const val SILENT_MS = 45_000L
+        /** Two sweeps of both bands. */
+        const val LEARN_MS = 20_000L
+        const val CLIENTS_MS = 100_000L
         const val BLUETOOTH_OFF_RETRY_MS = 5_000L
         const val TIME_SYNC_GAP_MS = 10_000L
     }

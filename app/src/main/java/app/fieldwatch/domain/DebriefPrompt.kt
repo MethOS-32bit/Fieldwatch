@@ -102,7 +102,7 @@ object DebriefPrompt {
             appendLine("The **onboard Debrief** (verbatim below) already tabulated the sit: counts, Where you were, tracking callouts, inventories, Extra attention, takeaway. **Do not rewrite that report. Do not reprint inventories or stay lists.** Your job is an addendum the phone cannot write: rates, competing hypotheses, and a stress-test of the onboard tracking callouts.")
             appendLine()
             appendLine("Constraints you must respect:")
-            appendLine("- Hear-only. Wi-Fi rows are access points only. BLE rows are advertisers. Kind + MAC. BLE rotation is a new row and will not stitch.")
+            appendLine("- Hear-only. Wi-Fi rows are access points, and Wi-Fi clients only when an external receiver heard them. BLE rows are advertisers. Kind + MAC. BLE rotation is a new row and will not stitch.")
             appendLine("- Signature / OUI / company matches are hypotheses, not identity, not a person or vehicle.")
             appendLine("- GPS stamps (if present) are this phone at hear-time, not the other radio. Do not place a camera or tag at the GPS pin.")
             appendLine("- Place names (if present) are system reverse-geocode of those stamps.")

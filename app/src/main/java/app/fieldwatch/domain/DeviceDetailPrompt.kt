@@ -23,7 +23,7 @@ object DeviceDetailPrompt {
         namedHeard: Set<String> = emptySet(),
     ): String {
         val title = device.listTitle(signatureNames)
-        val kind = if (device.kind == RadioKind.WIFI) "Wi-Fi access point" else "Bluetooth LE advertiser"
+        val kind = if (device.isWifiClient) "Wi-Fi client (station), heard by an external receiver" else if (device.kind == RadioKind.WIFI) "Wi-Fi access point" else "Bluetooth LE advertiser"
         return buildString {
             append(DebriefPrompt.experimentalDisclaimerMarkdown())
             appendLine()
@@ -33,7 +33,7 @@ object DeviceDetailPrompt {
             appendLine()
             appendLine("Constraints you must respect:")
             appendLine("- This is **one** advertised radio, not a person, vehicle, or legal identity.")
-            appendLine("- Wi-Fi rows are **access points only**. Associated clients are invisible. Stock Android cannot promiscuously capture stations or probe requests.")
+            if (!device.isWifiClient) appendLine("- Wi-Fi rows are **access points only**. Associated clients are invisible. Stock Android cannot promiscuously capture stations or probe requests.")
             appendLine("- BLE rows are advertisers. Randomized MACs are not stable identities and will not stitch across rotations.")
             appendLine("- Signature / OUI / company / UUID matches are **hypotheses**, not proof of a serial, owner, or that a tracker is present.")
             appendLine("- GPS stamps (if present) are the **operator phone** at hear-time, not this radio’s location.")

@@ -229,11 +229,13 @@ object GeoExport {
     private fun round6(v: Double): Double = String.format(Locale.US, "%.6f", v).toDouble()
 
     private fun wigleCsv(
-        radios: List<LogRadio>,
+        all: List<LogRadio>,
         appVersion: String,
         deviceInfo: String,
         onProgress: (Int, Int) -> Unit,
     ): String = buildString {
+        // WiGLE maps networks. A client in this file would be taken for one.
+        val radios = all.filterNot { it.wifiClient }
         append("WigleWifi-1.4,appRelease=Fieldwatch ${csvRaw(appVersion)}")
         if (deviceInfo.isNotBlank()) append(',').append(deviceInfo.filter { it != '\n' && it != '\r' })
         append('\n')

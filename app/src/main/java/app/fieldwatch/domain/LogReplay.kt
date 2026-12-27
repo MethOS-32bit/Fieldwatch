@@ -23,6 +23,8 @@ data class LogRadio(
     val frequencyMhz: Int = 0,
     val latitude: Double? = null,
     val longitude: Double? = null,
+    /** A device on a Wi-Fi network, not the network. */
+    val wifiClient: Boolean = false,
 ) {
     val key: String get() = "${kind.name}:$mac"
     val hasPosition: Boolean get() = latitude != null && longitude != null
@@ -55,6 +57,7 @@ data class LogRadio(
         latitude = latitude,
         longitude = longitude,
         vendorIeOuis = vendorIeOuis,
+        facts = if (wifiClient) RadioFacts(wifiClient = WifiClient()) else RadioFacts.Empty,
     )
 }
 
@@ -185,6 +188,7 @@ object LogReplay {
                 frequencyMhz = col("freq").toIntOrNull() ?: 0,
                 latitude = col("lat").toDoubleOrNull(),
                 longitude = col("lon").toDoubleOrNull(),
+                wifiClient = flags.contains("CLIENT"),
             ),
         )
     }
@@ -233,6 +237,7 @@ object LogReplay {
                 frequencyMhz = obj.optInt("freq", 0),
                 latitude = obj.optDouble("lat").takeIf { obj.has("lat") && !obj.isNull("lat") },
                 longitude = obj.optDouble("lon").takeIf { obj.has("lon") && !obj.isNull("lon") },
+                wifiClient = obj.optBoolean("client", false),
             ),
         )
     }
@@ -260,6 +265,8 @@ object LogReplay {
             frequencyMhz = if (row.frequencyMhz != 0) row.frequencyMhz else prev.frequencyMhz,
             latitude = row.latitude ?: prev.latitude,
             longitude = row.longitude ?: prev.longitude,
+            // A row that was heard as an access point is one.
+            wifiClient = prev.wifiClient && row.wifiClient,
         )
     }
 

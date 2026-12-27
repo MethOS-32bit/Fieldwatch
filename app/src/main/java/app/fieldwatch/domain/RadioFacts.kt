@@ -105,6 +105,8 @@ data class RadioFacts(
     val ciscoName: String? = null,
     /** How a Biscuit's own check decided this may be Flock equipment. Null when it said nothing. */
     val biscuitFlock: String? = null,
+    /** Set when this is a device on a Wi-Fi network, not the network. */
+    val wifiClient: WifiClient? = null,
 ) {
     fun merge(newer: RadioFacts): RadioFacts = copy(
         txPowerDbm = newer.txPowerDbm ?: txPowerDbm,
@@ -158,6 +160,9 @@ data class RadioFacts(
         country = newer.country ?: country,
         ciscoName = newer.ciscoName ?: ciscoName,
         biscuitFlock = BiscuitFlock.merge(biscuitFlock, newer.biscuitFlock),
+        // Only an access point states its security, and it stays one.
+        wifiClient = if ((newer.security ?: newer.capabilities ?: security ?: capabilities) != null) null
+        else WifiClient.merge(wifiClient, newer.wifiClient),
     )
 
     companion object {

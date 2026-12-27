@@ -25,10 +25,12 @@ object DeviceExplain {
             Hint(it.bucket, it.label, it.reason, it.weight)
         }
         hints += signatureHints(signatureNames, device.name)
-        if (device.kind == RadioKind.WIFI) hints += wifiHints(device, signatureNames)
+        if (device.kind == RadioKind.WIFI && !device.isWifiClient) hints += wifiHints(device, signatureNames)
 
         if (hints.isEmpty()) {
-            val bare = if (device.kind == RadioKind.WIFI) {
+            val bare = if (device.isWifiClient) {
+                tx("biscuit.client")
+            } else if (device.kind == RadioKind.WIFI) {
                 tx("ui.wi.fi.access.point.2")
             } else {
                 tx("explain.ble.adv")

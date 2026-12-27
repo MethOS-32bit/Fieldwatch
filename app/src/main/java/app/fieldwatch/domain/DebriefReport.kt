@@ -387,7 +387,7 @@ object DebriefReport {
             mapOf(
                 "n" to "${wifi.size}",
                 "hidden" to "${hidden.size}",
-                "sat" to "${persistent.count { it.kind == RadioKind.WIFI }}",
+                "sat" to "${persistent.count { it.kind == RadioKind.WIFI && !it.isWifiClient }}",
             ),
         )
         val networksAfter = if (!showAll) {
@@ -1411,7 +1411,7 @@ object DebriefReport {
                 )
                 appendLine("   ${placeAndGps(leg.lat, leg.lon, places)}")
                 val here = devices.filter { heardAt(it, leg) }
-                val aps = here.count { it.kind == RadioKind.WIFI }
+                val aps = here.count { it.kind == RadioKind.WIFI && !it.isWifiClient }
                 val ble = here.count { it.kind == RadioKind.BLE }
                 val sigs = here.flatMap { d -> d.fleetIds.map { names[it] ?: it } }.distinct()
                 append(
@@ -1461,8 +1461,8 @@ object DebriefReport {
         pathSpan: Double,
         pathLen: Double,
     ): String {
-        val ap = wifi.size
-        val persistAp = persistent.count { it.kind == RadioKind.WIFI }
+        val ap = wifi.count { !it.isWifiClient }
+        val persistAp = persistent.count { it.kind == RadioKind.WIFI && !it.isWifiClient }
         val guess = when {
             pathSpan > 200 && ap in 1..25 -> LanguageText.text("ui.motion.walk.vehicle.through")
             ap <= 4 && ble.size < 30 && persistAp >= 1 -> LanguageText.text("ui.likely.dwelling.small.office")

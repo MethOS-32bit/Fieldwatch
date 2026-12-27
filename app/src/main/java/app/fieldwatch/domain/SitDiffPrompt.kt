@@ -75,7 +75,7 @@ object SitDiffPrompt {
             appendLine()
             appendLine("Constraints you must respect:")
             appendLine("- Hear-only. Kind + MAC. BLE rotation is a new row and will not stitch.")
-            appendLine("- Wi-Fi rows are access points only. Associated clients are invisible.")
+            appendLine("- Wi-Fi rows are access points, and Wi-Fi clients only when an external receiver heard them. Most associated clients are invisible.")
             appendLine("- Extra attention / signature matches are hypotheses, not identity, not a person or vehicle.")
             appendLine("- GPS stamps (if present) are this phone at hear-time, not the other radio.")
             appendLine("- Last 15 minutes vs a named sit is not the same net (RAM about 400 vs sit ${Sit.RADIO_CAP}). Missing BLE on the RAM side can be eviction, not gone.")

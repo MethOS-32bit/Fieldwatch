@@ -123,6 +123,7 @@ object SettingsExchange {
                     biscuitOn = local.settings.biscuitOn,
                     biscuitAddress = local.settings.biscuitAddress,
                     biscuitListen = local.settings.biscuitListen,
+                    biscuitFill = local.settings.biscuitFill,
                     alertFeed = local.settings.alertFeed,
                     alertFeedPackage = local.settings.alertFeedPackage,
                     alertFeedToken = local.settings.alertFeedToken,

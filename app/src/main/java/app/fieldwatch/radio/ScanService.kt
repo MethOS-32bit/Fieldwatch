@@ -67,6 +67,7 @@ class ScanService : LifecycleService() {
     /** The Biscuit that hears for this scan. Null while this phone's radios do. */
     @Volatile private var biscuitAddress: String? = null
     @Volatile private var biscuitListen = BiscuitListen.ALL
+    private var fillRestUntil = 0L
     private var loop: Job? = null
     private var pump: Job? = null
     private var bleStartJob: Job? = null
@@ -108,10 +109,15 @@ class ScanService : LifecycleService() {
         )
         ble = BleRadio(
             this,
-            onObservation = { offer(it) },
+            onObservation = {
+                if (biscuitAddress == null) offer(it) else app.biscuit.phoneHeard(it)?.let(::offer)
+            },
             onError = { msg ->
-                app.devices.setRadioHold(ble = true)
-                app.devices.setScanning(true, msg)
+                // Beside a Biscuit this scan only adds details. The Biscuit still hears.
+                if (biscuitAddress == null) {
+                    app.devices.setRadioHold(ble = true)
+                    app.devices.setScanning(true, msg)
+                }
             },
             onAdvert = { app.adverts.record(it) },
             onSession = { app.adverts.noteSession(it) },
@@ -177,6 +183,7 @@ class ScanService : LifecycleService() {
                     if (biscuitAddress == null && !locationQuiet.radiosHeld()) {
                         wifi.requestScan(wifiMin, unthrottled = unthrottled && ownPace)
                     }
+                    if (biscuitAddress != null) tendFill(app)
                     if (biscuitAddress == null && !bleStartPending() && ble.needsRestart() && !locationQuiet.radiosHeld()) {
                         app.devices.setRadioHold(ble = true)
                         if (ble.isRunning()) {
@@ -320,6 +327,27 @@ class ScanService : LifecycleService() {
             if (locationQuiet.radiosHeld() || !runCatching { app.systemLocationOn() }.getOrDefault(false)) {
                 ble.stop()
             }
+        }
+    }
+
+    /**
+     * This phone's Bluetooth scan beside a Biscuit. Balanced, because the link to the
+     * Biscuit shares the phone's radio. It rests between restarts, or Android refuses it.
+     */
+    private fun tendFill(app: FieldwatchApp) {
+        val wanted = app.config.settings.biscuitFill && biscuitListen.bluetooth &&
+            app.biscuit.state.value.listening && !locationQuiet.radiosHeld()
+        if (!wanted) {
+            if (ble.isRunning()) ble.stop()
+            return
+        }
+        val now = SystemClock.elapsedRealtime()
+        if (now < fillRestUntil || !ble.needsRestart()) return
+        if (ble.isRunning()) {
+            ble.stop()
+            fillRestUntil = now + ble.restartBackoffMs()
+        } else {
+            startBle(ScanIntensity.BALANCED)
         }
     }
 

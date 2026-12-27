@@ -29,6 +29,8 @@ object BiscuitProtocol {
     sealed interface Line {
         /** One radio the Biscuit heard. */
         data class Heard(val observation: Observation) : Line
+        /** One Wi-Fi frame: who sent it, and who it was for. The signal is the sender's. */
+        data class Station(val from: String, val to: String, val channel: Int, val rssi: Int, val at: Long) : Line
         data object TimeRequest : Line
         /** The Biscuit accepted the scan command, or says that a scan is running. */
         data object Started : Line
@@ -44,6 +46,7 @@ object BiscuitProtocol {
         line.startsWith("DATA:NODEAP:") -> heard(wifi(line.substring(12), node = true, at))
         line.startsWith("DATA:BT:") -> heard(bluetooth(line.substring(8), node = false, at))
         line.startsWith("DATA:NODEBT:") -> heard(bluetooth(line.substring(12), node = true, at))
+        line.startsWith("DATA:STA:") -> station(line.substring(9), at) ?: Line.Other
         line.startsWith("TIME:REQUEST") -> Line.TimeRequest
         line.startsWith("DATA:FLOCK:") -> heard(flock(line.substring(11), at))
         SCAN_REPLIES.any { line.startsWith(it) } -> {
@@ -58,6 +61,19 @@ object BiscuitProtocol {
 
     private fun heard(observation: Observation?): Line =
         if (observation == null) Line.Other else Line.Heard(observation)
+
+    /** Sender,Receiver,Channel,RSSI. Not in the shop's documents. Read from a Biscuit Ultra. */
+    private fun station(body: String, at: Long): Line.Station? {
+        val fields = body.split(',').map { it.trim() }
+        if (fields.size < 4) return null
+        return Line.Station(
+            from = address(fields[0]) ?: return null,
+            to = address(fields[1]) ?: return null,
+            channel = fields[2].toIntOrNull()?.takeIf { it in 1..196 } ?: return null,
+            rssi = signal(fields[3]) ?: return null,
+            at = at,
+        )
+    }
 
     /** SSID,BSSID,Channel,RSSI,Security. A record from a paired node ends with the node's address. */
     private fun wifi(body: String, node: Boolean, at: Long): Observation? {
@@ -258,7 +274,9 @@ enum class BiscuitListen(internal val word: String, val wifi: Boolean, val bluet
     ALL("wardriveall", true, true),
     WIFI_24("wardrive", true, false),
     WIFI_5("wardrive5g", true, false),
-    BLUETOOTH("btwardrive", false, true);
+    BLUETOOTH("btwardrive", false, true),
+    /** Devices that use Wi-Fi networks. The networks themselves are only learned, not listed. */
+    CLIENTS("scansta", true, false);
 
     /** Runs until [BiscuitProtocol.STOP]. */
     val command: String get() = "CMD:$word:"
@@ -270,6 +288,7 @@ enum class BiscuitListen(internal val word: String, val wifi: Boolean, val bluet
         WIFI_24 -> LanguageText.text("biscuit.listen.wifi24")
         WIFI_5 -> LanguageText.text("biscuit.listen.wifi5")
         BLUETOOTH -> LanguageText.text("biscuit.listen.bluetooth")
+        CLIENTS -> LanguageText.text("biscuit.listen.clients")
     }
 }
 
@@ -339,6 +358,8 @@ data class BiscuitState(
     /** Records and different radios in the last minute. */
     val minuteRecords: Int = 0,
     val minuteRadios: Int = 0,
+    /** Radios this phone added details to since the link came up. */
+    val filled: Int = 0,
     /** The Biscuit's own words when it refused the scan. */
     val refusal: String = "",
     /** The Settings search. Separate from the scan's own search for the chosen Biscuit. */
@@ -346,6 +367,8 @@ data class BiscuitState(
     val found: List<BiscuitFound> = emptyList(),
 ) {
     val listening: Boolean get() = phase == BiscuitPhase.LISTENING
+
+    fun filledLine(): String = LanguageText.text("biscuit.filled", mapOf("n" to filled.toString()))
 
     fun rateLine(): String = LanguageText.text(
         "biscuit.rate",

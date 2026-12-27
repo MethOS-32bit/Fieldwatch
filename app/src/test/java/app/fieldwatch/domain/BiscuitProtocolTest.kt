@@ -86,7 +86,7 @@ class BiscuitProtocolTest {
     @Test
     fun eachChoiceHasItsOwnCommandAndReply() {
         assertEquals(
-            listOf("CMD:wardriveall:", "CMD:wardrive:", "CMD:wardrive5g:", "CMD:btwardrive:"),
+            listOf("CMD:wardriveall:", "CMD:wardrive:", "CMD:wardrive5g:", "CMD:btwardrive:", "CMD:scansta:"),
             BiscuitListen.entries.map { it.command },
         )
         BiscuitListen.entries.forEach {

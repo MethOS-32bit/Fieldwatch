@@ -119,7 +119,7 @@ object RadioBookmarks {
 
     fun customNameHint(device: Sighting): String {
         val base = "Shows on Live. Bookmark (top-right) is the alert; this does not turn it on."
-        return if (device.kind == RadioKind.WIFI && device.randomized) {
+        return if (device.kind == RadioKind.WIFI && device.randomized && !device.isWifiClient) {
             "$base Pinned to this BSSID. Vehicle, mesh, and guest APs often keep a locally administered address."
         } else {
             base

@@ -58,6 +58,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.fieldwatch.domain.BiscuitFlock
+import app.fieldwatch.domain.isWifiClient
 import app.fieldwatch.domain.AddressLink
 import app.fieldwatch.domain.ChannelCompany
 import app.fieldwatch.domain.AlertVoiceWhat
@@ -600,7 +601,7 @@ fun DeviceDetailScreen(
                     }
                 }
             }
-            if (device.kind == RadioKind.WIFI) {
+            if (device.kind == RadioKind.WIFI && !device.isWifiClient) {
                 TrustNetworkControl(device, vm)
             }
 
@@ -608,12 +609,17 @@ fun DeviceDetailScreen(
                 Section(LanguageText.text("ui.identity.label"))
                 Meta(
                     LanguageText.text("ui.radio.label"),
-                    if (device.kind == RadioKind.WIFI) {
+                    if (device.isWifiClient) {
+                        LanguageText.text("biscuit.client")
+                    } else if (device.kind == RadioKind.WIFI) {
                         LanguageText.text("ui.wi.fi.access.point")
                     } else {
                         LanguageText.text("ui.bluetooth.low.energy.advertiser")
                     },
                 )
+                facts.wifiClient?.takeIf { it.ap.isNotBlank() }?.let {
+                    Meta(LanguageText.text("biscuit.client.talks"), it.line(demoMode))
+                }
                 Meta(LanguageText.text("ui.address.label"), DeviceExplain.addressExplain(device))
                 vendorLine(device)?.let { Meta(LanguageText.text("ui.who.made"), it) }
                     ?: Meta(

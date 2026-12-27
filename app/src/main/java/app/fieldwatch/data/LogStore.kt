@@ -1,6 +1,7 @@
 package app.fieldwatch.data
 
 import android.content.Context
+import app.fieldwatch.domain.isWifiClient
 import app.fieldwatch.domain.CsvCells
 import app.fieldwatch.domain.LanguageText
 import app.fieldwatch.domain.ExportPick
@@ -312,6 +313,7 @@ class LogStore(context: Context) {
             buildString {
                 if (device.randomized) append("RAND ")
                 if (device.hiddenSsid) append("HIDDEN ")
+                if (device.isWifiClient) append("CLIENT ")
             }.trim(),
             LogReplay.advertisementField(device.rawHex, device.manufacturerDataHex),
             device.latitude?.let { String.format(Locale.US, "%.6f", it) }.orEmpty(),
@@ -343,6 +345,7 @@ class LogStore(context: Context) {
             .put("hidden", device.hiddenSsid)
             .put("lat", device.latitude ?: JSONObject.NULL)
             .put("lon", device.longitude ?: JSONObject.NULL)
+        if (device.isWifiClient) obj.put("client", true)
         LogReplay.putAdvertisement(obj, heard)
         return obj.toString() + "\n"
     }

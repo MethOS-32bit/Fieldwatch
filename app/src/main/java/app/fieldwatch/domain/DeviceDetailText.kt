@@ -73,12 +73,17 @@ object DeviceDetailText {
         section(LanguageText.text("ui.identity.label"))
         line(
             LanguageText.text("ui.radio.label"),
-            if (device.kind == RadioKind.WIFI) {
+            if (device.isWifiClient) {
+                LanguageText.text("biscuit.client")
+            } else if (device.kind == RadioKind.WIFI) {
                 LanguageText.text("ui.wi.fi.access.point")
             } else {
                 LanguageText.text("ui.bluetooth.low.energy.advertiser")
             },
         )
+        device.facts.wifiClient?.takeIf { it.ap.isNotBlank() }?.let {
+            line(LanguageText.text("biscuit.client.talks"), it.line(demo))
+        }
         line(LanguageText.text("ui.address.label"), DeviceExplain.addressExplain(device))
         vendorLine(device)?.let { line(LanguageText.text("ui.who.made"), it.replace('\n', ' ')) }
             ?: line(

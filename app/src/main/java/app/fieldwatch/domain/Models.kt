@@ -1600,6 +1600,8 @@ data class AppSettings(
     val biscuitAddress: String = "",
     /** What the Biscuit listens for. A settings pack cannot change it. */
     val biscuitListen: BiscuitListen = BiscuitListen.ALL,
+    /** This phone's Bluetooth scan adds details to what the Biscuit hears. A settings pack cannot change it. */
+    val biscuitFill: Boolean = true,
     val loggingEnabled: Boolean = true,
     val logFormat: LogFormat = LogFormat.CSV,
     val logRotateKb: Int = 1024,
@@ -2276,6 +2278,7 @@ data class Sighting(
     fun listTitle(signatureNames: List<String> = emptyList()): String {
         val advertised = name.trim()
         if (advertised.isNotEmpty() && !advertised.equals(mac, ignoreCase = true)) return advertised
+        facts.wifiClient?.takeIf { isWifiClient }?.let { return it.title() }
         if (kind == RadioKind.WIFI) return if (hiddenSsid) "<hidden>" else mac
         return DeviceExplain.listLabel(this, signatureNames) ?: "unnamed LE"
     }
@@ -2284,6 +2287,7 @@ data class Sighting(
     fun advertisedName(): String {
         val advertised = name.trim()
         if (advertised.isNotEmpty() && !advertised.equals(mac, ignoreCase = true)) return advertised
+        facts.wifiClient?.takeIf { isWifiClient }?.let { return it.title() }
         if (kind == RadioKind.WIFI) return if (hiddenSsid) "<hidden>" else mac
         return "unnamed LE"
     }
@@ -2302,7 +2306,7 @@ data class Sighting(
         }
     }
 
-    fun radioKindTag(): String = if (kind == RadioKind.WIFI) "AP" else "LE"
+    fun radioKindTag(): String = if (isWifiClient) "STA" else if (kind == RadioKind.WIFI) "AP" else "LE"
 
     fun statusCrumbs(): String = buildString {
         if (randomized) append("rand")

@@ -82,7 +82,9 @@ data class DistanceGuess(val meters: Double, val low: Double, val high: Double, 
             if (device.kind == RadioKind.WIFI) {
                 // About 20 dBm sent, less free-space loss over 1 m, less what a small antenna gives up.
                 val mhz = if (device.frequencyMhz > 0) device.frequencyMhz else 2437
-                return (20.0 - (20.0 * log10(mhz.toDouble()) - 27.55) - 12.0) to Basis.TYPICAL
+                // Phones and small devices send about 5 dB less than an access point.
+                val sent = if (device.isWifiClient) 15.0 else 20.0
+                return (sent - (20.0 * log10(mhz.toDouble()) - 27.55) - 12.0) to Basis.TYPICAL
             }
             beaconPower(device)?.let { return it.toDouble() to Basis.BEACON }
             // 0 dBm sent is about -59 dBm at 1 m, the usual beacon figure.

@@ -12,7 +12,7 @@ object ChannelCompany {
         if (device.channel <= 0 && device.frequencyMhz <= 0) return null
         var count = 0
         for (other in devices) {
-            if (other.kind != RadioKind.WIFI || other.key == device.key) continue
+            if (other.kind != RadioKind.WIFI || other.isWifiClient || other.key == device.key) continue
             if (sameChannel(device, other)) count++
         }
         return count
@@ -26,7 +26,7 @@ object ChannelCompany {
 
     /** Normalized addresses of Wi-Fi radios this phone has already heard. */
     fun heardWifi(devices: List<Sighting>): Set<String> = devices.mapNotNullTo(HashSet()) { row ->
-        if (row.kind == RadioKind.WIFI) MacUtil.normalize(row.mac) else null
+        if (row.kind == RadioKind.WIFI && !row.isWifiClient) MacUtil.normalize(row.mac) else null
     }
 
     private fun sameChannel(a: Sighting, b: Sighting): Boolean {
