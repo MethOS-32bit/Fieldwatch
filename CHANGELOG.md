@@ -4,6 +4,10 @@ Newest first. This is Fieldwatch (`app.fieldwatch`). Each build below is what Se
 
 Fieldwatch continues the Spectre 1.2.14 field build under a new name, application id, and the MIT License. It does not replace Spectre on a phone.
 
+## 1.6.2 (Fieldwatch Biscuit fork) — 28 December 2026
+
+- Google Wifi matches a Nest Wifi Pro over Bluetooth, by a name such as setup1234.ynk. An installed copy gets the rule when it opens.
+
 ## 1.6.1 (Fieldwatch Biscuit fork) — 28 December 2026
 
 - A Bluetooth radio with no name and no signature is titled by its registered codes: Samsung device, Google device, or Android or Google device. It stays under Unmatched.

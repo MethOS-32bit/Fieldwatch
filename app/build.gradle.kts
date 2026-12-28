@@ -29,8 +29,8 @@ android {
         applicationId = "app.fieldwatch.biscuit"
         minSdk = 29
         targetSdk = 35
-        versionCode = 70
-        versionName = "1.6.1"
+        versionCode = 71
+        versionName = "1.6.2"
         vectorDrawables.useSupportLibrary = true
     }
 

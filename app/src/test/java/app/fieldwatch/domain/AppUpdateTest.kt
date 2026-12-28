@@ -26,6 +26,7 @@ class AppUpdateTest {
     @Test
     fun thePublishedNotesFileIsThisVersion() {
         val published = listOf(
+            "Google Wifi also matches a Nest Wifi Pro over Bluetooth.",
             "Fewer rows say unnamed LE. A Bluetooth device that sends Samsung or Google codes is titled by them.",
             "Full Bluetooth details from the Biscuit. Everything and Bluetooth now read each device's whole advertisement, so phones, AirTags, and more signatures match without this phone's help.",
             "Wi-Fi clients. With a Biscuit, Listen for has a new choice that lists phones, cameras, and other devices while they use a Wi-Fi network, and the network they talk to.",
@@ -50,7 +51,7 @@ class AppUpdateTest {
             "51 new radio signatures (559 total, up from 508).",
         ).joinToString("\n\n")
         val file = listOf(File("dist/app-update.json"), File("../dist/app-update.json")).first { it.isFile }
-        assertEquals(AppUpdateNote(70, "1.6.1", published), AppUpdate.parse(file.readText()))
+        assertEquals(AppUpdateNote(71, "1.6.2", published), AppUpdate.parse(file.readText()))
     }
 
     @Test

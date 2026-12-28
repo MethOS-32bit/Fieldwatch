@@ -1637,6 +1637,8 @@ object DefaultCatalog {
             wifiGlob("Google Wifi*"),
             wifiName("Nest Wifi"),
             wifiGlob("Nest Wifi*"),
+            // A Nest Wifi Pro over Bluetooth: setup, four characters, .ynk.
+            bleGlob("setup????.ynk"),
         ),
     )
 

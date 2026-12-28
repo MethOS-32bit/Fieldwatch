@@ -53,6 +53,16 @@ class BiscuitDecodeTest {
     }
 
     @Test
+    fun aNestWifiProIsNamedByItsSetupName() {
+        val fleets = DefaultCatalog.fleets()
+        fun ids(tail: String) = DeviceStore().ingest(heard("DATA:BT:$tail"), fleets, 30).fleetIds
+        assertEquals(setOf("fleet-google-wifi"), ids("setup1234.ynk,5C:00:00:00:00:01,-50,BLE,020102050356FEAAFE"))
+        assertEquals(setOf("fleet-google-wifi"), ids("setup1234.ynk,5C:00:00:00:00:01,-50,BLE"))
+        assertTrue(ids("setup1234,5C:00:00:00:00:02,-50,BLE").isEmpty())
+        assertTrue(ids("setup1234.abc,5C:00:00:00:00:03,-50,BLE").isEmpty())
+    }
+
+    @Test
     fun anUnlabeledRadioIsTitledByItsPayload() {
         val fleets = DefaultCatalog.fleets()
         val store = DeviceStore()
