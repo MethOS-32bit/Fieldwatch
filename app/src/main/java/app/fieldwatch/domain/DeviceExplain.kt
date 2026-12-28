@@ -88,9 +88,25 @@ object DeviceExplain {
                 core
             }
         }
-        if (vendor != null) return tx("explain.vendor.device", mapOf("vendor" to vendor))
-        return null
+        val maker = vendor ?: payloadMaker(device) ?: return null
+        return tx("explain.vendor.device", mapOf("vendor" to maker))
     }
+
+    /**
+     * Who the payload's registered ids belong to, when a random address hides the maker.
+     * Phones of any brand can run Google's services, so those codes do not name the brand.
+     */
+    private fun payloadMaker(device: Sighting): String? {
+        if (device.kind != RadioKind.BLE) return null
+        when (device.manufacturerId) {
+            0x0075 -> return "Samsung"
+            0x00E0 -> return "Google"
+        }
+        val services = device.serviceUuids + device.facts.serviceData.map { it.uuid }
+        return "Android or Google".takeIf { services.any { uuid16(it) in GOOGLE_SERVICES } }
+    }
+
+    private val GOOGLE_SERVICES = setOf(0xFEF3, 0xFE56)
 
     private fun tidyHeadline(headline: String): String {
         var s = headline

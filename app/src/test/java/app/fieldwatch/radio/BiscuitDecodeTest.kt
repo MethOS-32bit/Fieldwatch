@@ -53,6 +53,21 @@ class BiscuitDecodeTest {
     }
 
     @Test
+    fun anUnlabeledRadioIsTitledByItsPayload() {
+        val fleets = DefaultCatalog.fleets()
+        val store = DeviceStore()
+        fun title(tail: String) = store.ingest(heard("DATA:BT:$tail"), fleets, 30).let {
+            assertTrue(it.fleetIds.isEmpty())
+            it.listTitle()
+        }
+        assertEquals("Samsung device", title(",5B:00:00:00:00:01,-79,BLE,02010209FF7500021811223344"))
+        // The combined scan has no payload. The title stays.
+        assertEquals("Samsung device", title(",5B:00:00:00:00:01,-79,BLE"))
+        assertEquals("Android or Google device", title(",4C:00:00:00:00:02,-79,BLE,0616F3FE4A1723"))
+        assertEquals("unnamed LE", title(",4C:00:00:00:00:03,-79,BLE,020106"))
+    }
+
+    @Test
     fun onlyAStrongFlockMethodLabelsTheRadio() {
         val fleets = DefaultCatalog.fleets()
         val store = DeviceStore()
