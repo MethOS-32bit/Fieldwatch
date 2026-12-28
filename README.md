@@ -13,12 +13,12 @@ While **Hear through the Biscuit** is on, the Biscuit decides what is on the lis
 
 ### What to know
 
-- The Biscuit runs its combined `wardriveall` scan: 2.4 GHz Wi-Fi, 5 GHz Wi-Fi, and Bluetooth.
+- With **Everything**, the Biscuit takes turns: 45 seconds of its combined `wardriveall` scan (2.4 GHz Wi-Fi, 5 GHz Wi-Fi, and Bluetooth), then 15 seconds of `sniffbt:type=all`, which sends each Bluetooth device's whole advertisement. Wi-Fi rests during those 15 seconds.
 - **Listen for** on the Biscuit card narrows that to 2.4 GHz Wi-Fi, 5 GHz Wi-Fi, or Bluetooth. That can refresh faster, and the rest goes unheard. The last-minute counts on the card let you compare.
 - **Wi-Fi clients**, also under **Listen for**, lists devices while they use a Wi-Fi network: phones, laptops, cameras. It takes turns, 20 seconds to learn the networks nearby and then 100 seconds for the clients, so the first ones take about half a minute. Only a device that sends something shows up, and many change their address from network to network.
 - **Estimated distance** turns signal strength into rough meters from the Biscuit. Treat it as near, middling, or far. Set Open, Street, or Indoors to suit the place.
 - Signal strength is what the Biscuit hears. The location on each row is the phone's GPS, so keep the two together.
-- The Biscuit sends name, address, channel, signal, and security for Wi-Fi, and name, address, and signal for Bluetooth. Its documents also allow manufacturer data, but the Biscuit Ultra checked so far sent none. The phone adds the rest of a Bluetooth advertisement, such as manufacturer data, service data, and Bluetooth Remote ID, when it hears the same radio. Wi-Fi signatures that need vendor elements, Wi-Fi Remote ID, and the Wi-Fi beacon flood check work only without the Biscuit.
+- The Biscuit sends name, address, channel, signal, and security for Wi-Fi, and name, address, and signal for Bluetooth. The whole Bluetooth advertisement comes only with the detailed scan. The phone fills in what is missing until then, when it hears the same radio. Wi-Fi signatures that need vendor elements, Wi-Fi Remote ID, and the Wi-Fi beacon flood check work only without the Biscuit.
 - The Biscuit's own Flock check runs only while it listens for everything. A strong match gets a signature. A weak hint, such as an address prefix, shows only on the radio page.
 - Any device that speaks the [Biscuit Shop's documented protocol](https://codehedge.github.io/Biscuit-Wiki/3rd-party-integration/wardrive.html) should work, such as a Pro, Crumb, or DIY.
 

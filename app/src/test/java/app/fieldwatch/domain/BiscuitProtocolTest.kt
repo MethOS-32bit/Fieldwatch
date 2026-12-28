@@ -57,6 +57,29 @@ class BiscuitProtocolTest {
         val whole = byteArrayOf(2, 1, 6, 3, -1, 0x4C, 0)
         assertArrayEquals(whole, BiscuitProtocol.advertisement(whole))
         assertNull(BiscuitProtocol.advertisement(byteArrayOf(1)))
+        fun kept(hex: String) = assertEquals(hex, heard("DATA:BT:,AA:BB:CC:00:11:23,-58,BLE,$hex").rawHex)
+        kept("0616F3FE4A1723")
+        kept("07FF4C0012020001")
+        // Zeros at the end, and a last part cut short.
+        kept("0616F3FE4A17230000")
+        kept("02011A0AFF4C0010")
+    }
+
+    @Test
+    fun turns() {
+        BiscuitListen.entries.forEach { choice ->
+            listOf(true, false).forEach { details ->
+                val turns = choice.turns(details)
+                assertTrue(turns.isNotEmpty())
+                if (!details) assertTrue(turns.none { it.command == BiscuitListen.DETAILS })
+                if (turns.size > 1) assertTrue(turns.all { it.ms > 0 })
+            }
+        }
+        assertEquals(listOf("CMD:wardriveall:", "CMD:sniffbt:type=all"), BiscuitListen.ALL.turns(true).map { it.command })
+        assertEquals(listOf("CMD:wardriveall:", "CMD:scansta:"), BiscuitListen.CLIENTS.turns(true).map { it.command })
+        assertEquals("CMD:btwardrive:", BiscuitListen.BLUETOOTH.turns(false).single().command)
+        assertEquals(BiscuitProtocol.Line.Started, line("RSP:sniffbt:OK"))
+        assertEquals(BiscuitProtocol.Line.Refused("UNKNOWN"), line("RSP:sniffbt:UNKNOWN"))
     }
 
     @Test

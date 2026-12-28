@@ -28,6 +28,7 @@ import app.fieldwatch.domain.BiscuitPhase
 import app.fieldwatch.domain.BiscuitProtocol
 import app.fieldwatch.domain.BiscuitRate
 import app.fieldwatch.domain.BiscuitState
+import app.fieldwatch.domain.BiscuitTurn
 import app.fieldwatch.domain.Observation
 import app.fieldwatch.domain.RadioKind
 import java.util.ArrayDeque
@@ -76,9 +77,13 @@ class BiscuitRadio(private val context: Context) {
     private val rate = BiscuitRate()
     private val fill = BiscuitFill()
     private val clients = WifiClients()
-    /** [BiscuitListen.CLIENTS] takes turns: which networks are here, then who uses them. */
-    private var learning = true
+    /** Which of the choice's scans runs now, and since when. */
+    private var turn = 0
     private var turnAt = 0L
+    /** The next turn is starting. The link still counts as listening. */
+    private var switching = false
+    /** Off once this Biscuit did not run the detailed Bluetooth scan. */
+    private var details = true
 
     private val hitLock = Any()
     private val bleHits = ArrayDeque<Long>()
@@ -91,7 +96,8 @@ class BiscuitRadio(private val context: Context) {
         if (wanted == address) {
             if (changed && command != null) {
                 rate.reset()
-                learning = true
+                turn = 0
+                switching = false
                 phase(BiscuitPhase.STARTING)
                 write(BiscuitProtocol.STOP)
                 restartScan(RESTART_MS)
@@ -100,6 +106,7 @@ class BiscuitRadio(private val context: Context) {
         }
         drop()
         wanted = address
+        details = true
         failures = 0
         search()
     }
@@ -238,6 +245,7 @@ class BiscuitRadio(private val context: Context) {
         rate.reset()
         fill.reset()
         restarting = false
+        switching = false
         _state.update { it.copy(records = 0L, minuteRecords = 0, minuteRadios = 0, filled = 0, refusal = "") }
         gatt = runCatching {
             device.connectGatt(
@@ -261,6 +269,8 @@ class BiscuitRadio(private val context: Context) {
         handler.removeCallbacksAndMessages(LINK)
         later({
             Log.w(TAG, "link step timed out")
+            // No answer at all to the detailed scan. Do not ask this Biscuit for it again.
+            if (command != null && !restarting && scan().command == BiscuitListen.DETAILS) details = false
             retry()
         }, LINK, ms)
     }
@@ -365,10 +375,10 @@ class BiscuitRadio(private val context: Context) {
     private fun begin() {
         bonding = false
         linkTimeout(SETUP_MS)
-        learning = true
+        turn = 0
         later({
             syncTime()
-            write(scanCommand())
+            write(scan().command)
         }, LINK, SETTLE_MS)
     }
 
@@ -392,13 +402,17 @@ class BiscuitRadio(private val context: Context) {
             }
             BiscuitProtocol.Line.TimeRequest -> syncTime()
             BiscuitProtocol.Line.Started -> if (wanted != null) listening()
-            BiscuitProtocol.Line.Ready -> if (_state.value.listening && wanted != null) {
+            BiscuitProtocol.Line.Ready -> if (_state.value.listening && !switching && wanted != null) {
                 // Something else stopped the scan, such as a button on the Biscuit.
                 phase(BiscuitPhase.STARTING)
                 restartScan(RESTART_MS)
             }
-            is BiscuitProtocol.Line.Refused -> if (wanted != null && !_state.value.listening && !restarting) {
+            is BiscuitProtocol.Line.Refused -> if (wanted != null && (!_state.value.listening || switching) && !restarting) {
                 Log.w(TAG, "scan refused")
+                if (scan().command == BiscuitListen.DETAILS && !parsed.reason.contains("BUSY", ignoreCase = true)) {
+                    withoutDetails()
+                    return
+                }
                 _state.update { it.copy(refusal = parsed.reason) }
                 // It may already be busy with another scan. Stop that one, then ask again.
                 write(BiscuitProtocol.STOP)
@@ -420,11 +434,20 @@ class BiscuitRadio(private val context: Context) {
         if (record != null) sink?.invoke(fill.heard(BleAdParser.decoded(record)))
     }
 
-    private fun scanCommand(): String =
-        if (listen == BiscuitListen.CLIENTS && learning) BiscuitListen.ALL.command else listen.command
+    private fun scan(): BiscuitTurn = listen.turns(details).let { it[turn % it.size] }
+
+    /** Older firmware may not have the detailed scan. Everything else still works. */
+    private fun withoutDetails() {
+        Log.w(TAG, "no detailed Bluetooth scan")
+        details = false
+        turn = 0
+        write(BiscuitProtocol.STOP)
+        restartScan(RESTART_MS)
+    }
 
     private fun listening() {
-        if (_state.value.listening || restarting) return
+        if (restarting || (_state.value.listening && !switching)) return
+        switching = false
         failures = 0
         lastRecordAt = SystemClock.elapsedRealtime()
         turnAt = lastRecordAt
@@ -455,16 +478,17 @@ class BiscuitRadio(private val context: Context) {
             count()
             // One band can be quiet for real.
             val silent = if (listen == BiscuitListen.ALL) SILENT_MS else SILENT_MS * 3
-            if (SystemClock.elapsedRealtime() - lastRecordAt >= silent) {
+            val now = SystemClock.elapsedRealtime()
+            val turns = listen.turns(details)
+            if (now - lastRecordAt >= silent) {
+                if (turns.size == 1 && scan().command == BiscuitListen.DETAILS) details = false
                 Log.w(TAG, "no records, starting the scan again")
                 phase(BiscuitPhase.STARTING)
                 write(BiscuitProtocol.STOP)
                 restartScan(RESTART_MS)
-            } else if (listen == BiscuitListen.CLIENTS &&
-                SystemClock.elapsedRealtime() - turnAt >= (if (learning) LEARN_MS else CLIENTS_MS)
-            ) {
-                learning = !learning
-                phase(BiscuitPhase.STARTING)
+            } else if (turns.size > 1 && now - turnAt >= scan().ms) {
+                turn = (turn + 1) % turns.size
+                switching = true
                 write(BiscuitProtocol.STOP)
                 restartScan(RESTART_MS)
             } else {
@@ -478,7 +502,7 @@ class BiscuitRadio(private val context: Context) {
         linkTimeout(waitMs + SETUP_MS)
         later({
             restarting = false
-            write(scanCommand())
+            write(scan().command)
         }, LINK, waitMs)
     }
 
@@ -595,9 +619,6 @@ class BiscuitRadio(private val context: Context) {
         const val REFUSED_RETRY_MS = 5_000L
         const val COUNT_MS = 1_000L
         const val SILENT_MS = 45_000L
-        /** Two sweeps of both bands. */
-        const val LEARN_MS = 20_000L
-        const val CLIENTS_MS = 100_000L
         const val BLUETOOTH_OFF_RETRY_MS = 5_000L
         const val TIME_SYNC_GAP_MS = 10_000L
     }

@@ -4,6 +4,14 @@ Newest first. This is Fieldwatch (`app.fieldwatch`). Each build below is what Se
 
 Fieldwatch continues the Spectre 1.2.14 field build under a new name, application id, and the MIT License. It does not replace Spectre on a phone.
 
+## 1.6.0 (Fieldwatch Biscuit fork) — 28 December 2026
+
+- Everything now takes turns: 45 seconds of the combined scan, then 15 seconds of the Biscuit's detailed Bluetooth scan. The Biscuit sends each device's whole advertisement there, so iPhones, AirTags, SmartTags, renamed Flippers, and other signatures match without this phone's help. Wi-Fi rests during those 15 seconds.
+- Bluetooth under Listen for uses the detailed scan all the time.
+- A Biscuit that does not have the detailed scan goes back to the earlier one by itself.
+- The status no longer says it is starting again at each turn.
+- An advertisement with only service data, or one cut short, is read correctly.
+
 ## 1.5.0 (Fieldwatch Biscuit fork) — 28 December 2026
 
 - Listen for has a new choice, Wi-Fi clients. It lists phones, laptops, cameras, and other devices while they use a Wi-Fi network, with the network each one talks to. By class has a group for the unmatched ones. Access points are only learned, not listed. The Biscuit takes turns: 20 seconds to learn the networks, then 100 seconds for the clients.

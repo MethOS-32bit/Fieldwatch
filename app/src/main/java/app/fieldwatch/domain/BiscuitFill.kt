@@ -3,8 +3,8 @@ package app.fieldwatch.domain
 /**
  * Adds what this phone hears to the Bluetooth radios a Biscuit hears.
  *
- * A Biscuit sends a name, an address, and sometimes the manufacturer data. The phone
- * hears the rest of the same advertisement. Presence, signal, and distance stay the
+ * Most Biscuit records have only a name and an address. The phone hears the rest of
+ * the same advertisement. Presence, signal, and distance stay the
  * Biscuit's. A radio only the phone hears is not shown.
  */
 class BiscuitFill(private val registered: (String) -> Boolean? = ::registeredPrefix) {
@@ -40,7 +40,8 @@ class BiscuitFill(private val registered: (String) -> Boolean? = ::registeredPre
         val mac = MacUtil.normalize(record.mac)
         val radio = radios.getOrPut(mac) { Radio() }
         radio.biscuitAt = record.at
-        val details = radio.phone?.takeIf { record.at - it.at <= RECENT_MS }
+        // A record with its own payload is newer than what the phone heard.
+        val details = radio.phone?.takeIf { record.rawHex.isEmpty() && record.at - it.at <= RECENT_MS }
         return if (details == null) typed(record, radio) else join(record, details, radio, record.at)
     }
 

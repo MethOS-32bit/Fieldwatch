@@ -176,7 +176,7 @@ object BiscuitProtocol {
         )
     }
 
-    private val SCAN_REPLIES = BiscuitListen.entries.map { "RSP:${it.word}:" }
+    private val SCAN_REPLIES = (BiscuitListen.entries.map { it.word } + "sniffbt").map { "RSP:$it:" }
     private val METHOD = Regex("[A-Z0-9_]{1,16}")
 
     /** [Rssi] reads this as not available. */
@@ -193,19 +193,19 @@ object BiscuitProtocol {
         return byteArrayOf((bytes.size + 1).toByte(), 0xFF.toByte()) + bytes
     }
 
-    /** Length-prefixed structures that end exactly at the last byte, and start with Flags or hold manufacturer data. */
+    /** Starts with Flags, or is length-prefixed structures up to the last byte or a run of zeros. */
     private fun wholeAdvertisement(bytes: ByteArray): Boolean {
+        // The last structure can be cut short. Flags still say what the rest is.
+        if (bytes.size > 3 && bytes[0].toInt() == 2 && bytes[1].toInt() == 1) return true
         var at = 0
-        var known = false
         while (at < bytes.size) {
             val length = bytes[at].toInt() and 0xFF
+            if (length == 0) return at > 0 && (at until bytes.size).all { bytes[it].toInt() == 0 }
             if (length < 2 || at + length >= bytes.size) return false
-            val type = bytes[at + 1].toInt() and 0xFF
-            if (type !in AD_TYPES) return false
-            if (type == 0xFF || (type == 0x01 && length == 2)) known = true
+            if (bytes[at + 1].toInt() and 0xFF !in AD_TYPES) return false
             at += length + 1
         }
-        return known
+        return at > 0
     }
 
     private val AD_TYPES = (0x01..0x0A).toSet() + setOf(0x0D, 0x14, 0x15, 0x16, 0x19, 0x1A, 0x1B, 0x1F, 0x20, 0x21, 0xFF)
@@ -267,6 +267,9 @@ class BiscuitLines(private val maxBytes: Int = 2_048) {
     }
 }
 
+/** One scan the Biscuit runs, and how long before the next one's turn. */
+data class BiscuitTurn(val command: String, val ms: Long)
+
 /** What the Biscuit listens for. Fewer bands can come around sooner. */
 @Serializable
 enum class BiscuitListen(internal val word: String, val wifi: Boolean, val bluetooth: Boolean) {
@@ -281,6 +284,19 @@ enum class BiscuitListen(internal val word: String, val wifi: Boolean, val bluet
     /** Runs until [BiscuitProtocol.STOP]. */
     val command: String get() = "CMD:$word:"
 
+    /**
+     * The scans this choice goes around. One alone never ends.
+     * The combined scan sends no Bluetooth payload, so [details] gives that a turn of its own.
+     */
+    fun turns(details: Boolean): List<BiscuitTurn> = when (this) {
+        ALL -> listOf(BiscuitTurn(command, 45_000L)) +
+            if (details) listOf(BiscuitTurn(DETAILS, 15_000L)) else emptyList()
+        BLUETOOTH -> listOf(BiscuitTurn(if (details) DETAILS else command, 0L))
+        // First which networks are here, two sweeps of both bands, then who uses them.
+        CLIENTS -> listOf(BiscuitTurn(ALL.command, 20_000L), BiscuitTurn(command, 100_000L))
+        else -> listOf(BiscuitTurn(command, 0L))
+    }
+
     fun hears(kind: RadioKind): Boolean = if (kind == RadioKind.WIFI) wifi else bluetooth
 
     fun label(): String = when (this) {
@@ -289,6 +305,11 @@ enum class BiscuitListen(internal val word: String, val wifi: Boolean, val bluet
         WIFI_5 -> LanguageText.text("biscuit.listen.wifi5")
         BLUETOOTH -> LanguageText.text("biscuit.listen.bluetooth")
         CLIENTS -> LanguageText.text("biscuit.listen.clients")
+    }
+
+    companion object {
+        /** Every Bluetooth radio with its whole advertisement. */
+        const val DETAILS = "CMD:sniffbt:type=all"
     }
 }
 
