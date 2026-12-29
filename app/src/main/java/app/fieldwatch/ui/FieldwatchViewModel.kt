@@ -76,6 +76,7 @@ import app.fieldwatch.domain.ExportPick
 import app.fieldwatch.domain.BlePcap
 import app.fieldwatch.domain.BlePcapOutcome
 import app.fieldwatch.domain.BlePcapWindow
+import app.fieldwatch.domain.GattState
 import app.fieldwatch.domain.LogExportKind
 import app.fieldwatch.domain.LogExportRadios
 import app.fieldwatch.domain.ScanRadioFacts
@@ -5604,6 +5605,16 @@ class FieldwatchViewModel(application: Application) : AndroidViewModel(applicati
         if (device.mac.isNotBlank()) add(device.mac)
         device.facts.interworking?.hessid?.takeIf { it.isNotBlank() }?.let { add(it) }
         device.facts.apRadios?.forEach { if (it.mac.isNotBlank()) add(it.mac) }
+    }
+
+    val gattState: StateFlow<GattState> = app.gatt.state
+
+    fun readGatt(device: Sighting) {
+        if (device.kind == RadioKind.BLE) app.gatt.read(device.mac)
+    }
+
+    fun stopGatt() {
+        app.gatt.stop()
     }
 
     fun startDeviceDetailShare(device: Sighting) {

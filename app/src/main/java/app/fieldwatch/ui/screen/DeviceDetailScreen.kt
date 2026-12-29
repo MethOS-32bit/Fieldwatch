@@ -44,6 +44,7 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -64,6 +65,8 @@ import app.fieldwatch.domain.ChannelCompany
 import app.fieldwatch.domain.AlertVoiceWhat
 import app.fieldwatch.domain.CodDecoder
 import app.fieldwatch.domain.FamilyVerdict
+import app.fieldwatch.domain.GattPhase
+import app.fieldwatch.domain.GattState
 import app.fieldwatch.domain.FrenchRid
 import app.fieldwatch.domain.Geo
 import app.fieldwatch.domain.MacUtil
@@ -351,6 +354,12 @@ fun DeviceDetailScreen(
             val notes = vm.signatureNotesFor(device)
             if (notes.isNotEmpty()) {
                 StickyHeight(device.key to "notes") { SignatureNotesCard(notes) }
+            }
+            // The name a device tells could show in a screenshot, so demo mode has no card.
+            if (device.kind == RadioKind.BLE && !demoMode) {
+                val gatt by vm.gattState.collectAsStateWithLifecycle()
+                DisposableEffect(device.key) { onDispose { vm.stopGatt() } }
+                GattCard(gatt.of(device.mac), onRead = { vm.readGatt(device) }, onStop = vm::stopGatt)
             }
             val swarmLine = vm.swarmMemberLine(device.payloadUasId)
             if (swarmLine != null) {
@@ -1578,5 +1587,61 @@ private fun eddystoneFrameTag(sd: ServiceDataRecord): String? {
         "20" -> "TLM"
         "30" -> "EID"
         else -> null
+    }
+}
+
+@Composable
+private fun GattCard(state: GattState, onRead: () -> Unit, onStop: () -> Unit) {
+    val quiet = MaterialTheme.colorScheme.onSurfaceVariant
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 1.dp,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(
+                LanguageText.text(state.phase.textKey),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+            )
+            if (state.phase == GattPhase.IDLE) {
+                Text(LanguageText.text("gatt.note"), style = MaterialTheme.typography.bodySmall, color = quiet)
+            }
+            for (field in state.fields) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(
+                        LanguageText.text(field.titleKey),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = quiet,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(field.value, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(2f))
+                }
+            }
+            if (state.services.isNotEmpty()) {
+                Text(LanguageText.text("gatt.services"), style = MaterialTheme.typography.bodySmall, color = quiet)
+                Text(state.services.joinToString("\n"), style = MaterialTheme.typography.bodySmall)
+            } else if (state.phase == GattPhase.DONE && state.fields.isEmpty()) {
+                Text(LanguageText.text("gatt.nothing"), style = MaterialTheme.typography.bodySmall, color = quiet)
+            }
+            FieldwatchActionButton(
+                onClick = if (state.phase.active) onStop else onRead,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(
+                    LanguageText.text(
+                        when {
+                            state.phase.active -> "gatt.stop"
+                            state.phase == GattPhase.IDLE -> "gatt.read"
+                            else -> "gatt.again"
+                        },
+                    ),
+                )
+            }
+        }
     }
 }

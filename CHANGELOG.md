@@ -4,6 +4,12 @@ Newest first. This is Fieldwatch (`app.fieldwatch`). Each build below is what Se
 
 Fieldwatch continues the Spectre 1.2.14 field build under a new name, application id, and the MIT License. It does not replace Spectre on a phone.
 
+## 1.7.0 (Fieldwatch Biscuit fork) — 29 December 2026
+
+- A Bluetooth radio's page has Read GATT. This phone finds the device, connects for a few seconds, and shows its name, maker, model, versions, battery, and services. It runs only on a tap, writes nothing, and lets go if the device wants to pair.
+- The Biscuit keeps scanning during a read. The read itself uses this phone, so the device has to be near the phone.
+- What a device says stays on its page until the page closes. It is not logged, shared, or exported.
+
 ## 1.6.2 (Fieldwatch Biscuit fork) — 28 December 2026
 
 - Google Wifi matches a Nest Wifi Pro over Bluetooth, by a name such as setup1234.ynk. An installed copy gets the rule when it opens.

@@ -19,6 +19,7 @@ While **Hear through the Biscuit** is on, the Biscuit decides what is on the lis
 - **Estimated distance** turns signal strength into rough meters from the Biscuit. Treat it as near, middling, or far. Set Open, Street, or Indoors to suit the place.
 - Signal strength is what the Biscuit hears. The location on each row is the phone's GPS, so keep the two together.
 - The Biscuit sends name, address, channel, signal, and security for Wi-Fi, and name, address, and signal for Bluetooth. The whole Bluetooth advertisement comes only with the detailed scan. The phone fills in what is missing until then, when it hears the same radio. Wi-Fi signatures that need vendor elements, Wi-Fi Remote ID, and the Wi-Fi beacon flood check work only without the Biscuit.
+- **Read GATT** on a Bluetooth radio's page is the one thing here that is not listening. When you tap it, this phone connects to that device and reads its maker, model, battery, and services. The Biscuit cannot do this part, so the device has to be near the phone. Use it on your own devices, or with permission.
 - The Biscuit's own Flock check runs only while it listens for everything. A strong match gets a signature. A weak hint, such as an address prefix, shows only on the radio page.
 - Any device that speaks the [Biscuit Shop's documented protocol](https://codehedge.github.io/Biscuit-Wiki/3rd-party-integration/wardrive.html) should work, such as a Pro, Crumb, or DIY.
 
