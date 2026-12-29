@@ -201,8 +201,9 @@ object BiscuitProtocol {
         while (at < bytes.size) {
             val length = bytes[at].toInt() and 0xFF
             if (length == 0) return at > 0 && (at until bytes.size).all { bytes[it].toInt() == 0 }
-            if (length < 2 || at + length >= bytes.size) return false
-            if (bytes[at + 1].toInt() and 0xFF !in AD_TYPES) return false
+            // Some lines carry a stray or cut tail. One whole structure is enough to know the layout.
+            if (length < 2 || at + length >= bytes.size) return at > 0
+            if (bytes[at + 1].toInt() and 0xFF !in AD_TYPES) return at > 0
             at += length + 1
         }
         return at > 0

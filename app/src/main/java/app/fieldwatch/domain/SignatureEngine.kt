@@ -35,6 +35,7 @@ class SignatureEngine {
             dropGoProWhenPolar(hits)
             dropMetaGlassesWhenQuest(hits)
             dropAirTagsWhenAppleDevice(hits, device)
+            splitFindMyByType(hits, device)
             dropCiscoWhenMeraki(hits)
             dropAmazonWhenSidewalk(hits)
             dropEufyCameraWhenScale(hits)
@@ -377,6 +378,24 @@ class SignatureEngine {
         if (hasFindMyAccessoryUuid(device)) return
         val appleProduct = "fleet-apple-device" in hits || "fleet-apple-audio" in hits
         if (appleProduct || TrackerMatch.isAppleContinuity(device)) {
+            hits.remove("fleet-airtag")
+        }
+    }
+
+    /**
+     * The Find My type bits say AirTag, accessory, AirPods, or none of them. None is what an
+     * iPhone, iPad, or Mac sends, so it gets its own row and not the AirTag one.
+     * It must not become Apple Device: a home-made tag can send none too, and the
+     * tracker warnings skip Apple Device.
+     */
+    private fun splitFindMyByType(hits: MutableSet<String>, device: Sighting) {
+        val appleProduct = "fleet-apple-device" in hits || "fleet-apple-audio" in hits ||
+            TrackerMatch.isAppleContinuity(device)
+        if (appleProduct || !FindMyType.hidesAppleDevice(device) || device.name.contains("AirTag", ignoreCase = true) ||
+            hasFindMyAccessoryUuid(device)
+        ) {
+            hits.remove("fleet-apple-findmy")
+        } else if ("fleet-apple-findmy" in hits) {
             hits.remove("fleet-airtag")
         }
     }

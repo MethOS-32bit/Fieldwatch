@@ -744,6 +744,32 @@
             "publisher": "fieldwatch"
         },
         {
+            "id": "fleet-aiper",
+            "name": "Aiper",
+            "enabled": true,
+            "matchAny": true,
+            "colorIndex": 6,
+            "rules": [
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "Aiper*",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                }
+            ],
+            "minPeers": 0,
+            "peerWindowSec": 60,
+            "clusterByOui": false,
+            "sequentialMac": false,
+            "notes": "Aiper robot pool cleaner. The Bluetooth name starts with Aiper.",
+            "attentionNote": "",
+            "builtIn": true,
+            "kind": "HOME",
+            "publisher": "fieldwatch"
+        },
+        {
             "id": "fleet-air-lift",
             "name": "Air Lift",
             "enabled": true,
@@ -1166,6 +1192,14 @@
                     "dataPrefixHex": "",
                     "radio": "BLE",
                     "enabled": true
+                },
+                {
+                    "kind": "SERVICE_UUID",
+                    "text": "FE00",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
                 }
             ],
             "minPeers": 0,
@@ -1270,6 +1304,32 @@
             "attentionNote": "",
             "builtIn": true,
             "kind": "VEHICLE",
+            "publisher": "fieldwatch"
+        },
+        {
+            "id": "fleet-android-tv",
+            "name": "Android TV",
+            "enabled": true,
+            "matchAny": true,
+            "colorIndex": 6,
+            "rules": [
+                {
+                    "kind": "SERVICE_UUID",
+                    "text": "CBBFE0E1-F7F3-4206-84E0-84CBB3D09DFC",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                }
+            ],
+            "minPeers": 0,
+            "peerWindowSec": 60,
+            "clusterByOui": false,
+            "sequentialMac": false,
+            "notes": "Android TV or Google TV. Matches its remote service.",
+            "attentionNote": "",
+            "builtIn": true,
+            "kind": "HOME",
             "publisher": "fieldwatch"
         },
         {
@@ -1465,6 +1525,32 @@
             "clusterByOui": false,
             "sequentialMac": false,
             "notes": "iPhone, iPad, or Mac advertising Continuity (Nearby, Handoff, AirDrop, Instant Hotspot). Find My on this radio is the phone locating itself, not a second AirTag. Not AirPods.",
+            "attentionNote": "",
+            "builtIn": true,
+            "kind": "PHONE",
+            "publisher": "fieldwatch"
+        },
+        {
+            "id": "fleet-apple-findmy",
+            "name": "Apple Find My device",
+            "enabled": true,
+            "matchAny": true,
+            "colorIndex": 4,
+            "rules": [
+                {
+                    "kind": "MANUFACTURER_DATA",
+                    "text": "",
+                    "companyId": 76,
+                    "dataPrefixHex": "12",
+                    "radio": "BLE",
+                    "enabled": true
+                }
+            ],
+            "minPeers": 0,
+            "peerWindowSec": 60,
+            "clusterByOui": false,
+            "sequentialMac": false,
+            "notes": "A Find My signal that does not say AirTag, accessory, or AirPods. An iPhone, iPad, or Mac sends this. A home-made tag can send it too, so tracker warnings still watch it.",
             "attentionNote": "",
             "builtIn": true,
             "kind": "PHONE",
@@ -10682,6 +10768,14 @@
                 {
                     "kind": "NAME_CONTAINS",
                     "text": "BYD",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                },
+                {
+                    "kind": "SERVICE_UUID",
+                    "text": "42594420-4155-544F-E0A9-E50E24DCCA9E",
                     "companyId": 0,
                     "dataPrefixHex": "",
                     "radio": "BLE",
@@ -23717,6 +23811,32 @@
             "publisher": "fieldwatch"
         },
         {
+            "id": "fleet-dometic",
+            "name": "Dometic fridge",
+            "enabled": true,
+            "matchAny": true,
+            "colorIndex": 7,
+            "rules": [
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "CFX3*",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                }
+            ],
+            "minPeers": 0,
+            "peerWindowSec": 60,
+            "clusterByOui": false,
+            "sequentialMac": false,
+            "notes": "Dometic CFX3 portable fridge. The Bluetooth name starts with CFX3.",
+            "attentionNote": "",
+            "builtIn": true,
+            "kind": "VEHICLE",
+            "publisher": "fieldwatch"
+        },
+        {
             "id": "fleet-dormakaba",
             "name": "dormakaba",
             "enabled": true,
@@ -24048,6 +24168,32 @@
             "attentionNote": "",
             "builtIn": true,
             "kind": "ISP",
+            "publisher": "fieldwatch"
+        },
+        {
+            "id": "fleet-dyson",
+            "name": "Dyson",
+            "enabled": true,
+            "matchAny": true,
+            "colorIndex": 6,
+            "rules": [
+                {
+                    "kind": "MANUFACTURER_ID",
+                    "text": "",
+                    "companyId": 2578,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                }
+            ],
+            "minPeers": 0,
+            "peerWindowSec": 60,
+            "clusterByOui": false,
+            "sequentialMac": false,
+            "notes": "Dyson appliance. Matches the company id.",
+            "attentionNote": "",
+            "builtIn": true,
+            "kind": "HOME",
             "publisher": "fieldwatch"
         },
         {
@@ -27172,6 +27318,40 @@
             "publisher": "fieldwatch"
         },
         {
+            "id": "fleet-fabtronics",
+            "name": "Fabtronics pool",
+            "enabled": true,
+            "matchAny": true,
+            "colorIndex": 6,
+            "rules": [
+                {
+                    "kind": "MANUFACTURER_ID",
+                    "text": "",
+                    "companyId": 1095,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                },
+                {
+                    "kind": "SERVICE_UUID",
+                    "text": "45000001-98B7-4E29-A03F-160174643002",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                }
+            ],
+            "minPeers": 0,
+            "peerWindowSec": 60,
+            "clusterByOui": false,
+            "sequentialMac": false,
+            "notes": "Fabtronics pool equipment, such as a salt chlorinator. Matches the company id or the pool service.",
+            "attentionNote": "",
+            "builtIn": true,
+            "kind": "HOME",
+            "publisher": "fieldwatch"
+        },
+        {
             "id": "fleet-fast-pair",
             "name": "Fast Pair",
             "enabled": true,
@@ -28129,6 +28309,14 @@
                     "dataPrefixHex": "",
                     "radio": "BLE",
                     "enabled": true
+                },
+                {
+                    "kind": "MANUFACTURER_DATA",
+                    "text": "",
+                    "companyId": 117,
+                    "dataPrefixHex": "0100020001",
+                    "radio": "BLE",
+                    "enabled": true
                 }
             ],
             "minPeers": 0,
@@ -28654,6 +28842,32 @@
             "publisher": "fieldwatch"
         },
         {
+            "id": "fleet-goodwe",
+            "name": "GoodWe",
+            "enabled": true,
+            "matchAny": true,
+            "colorIndex": 6,
+            "rules": [
+                {
+                    "kind": "MANUFACTURER_DATA",
+                    "text": "",
+                    "companyId": 20295,
+                    "dataPrefixHex": "4F445745",
+                    "radio": "BLE",
+                    "enabled": true
+                }
+            ],
+            "minPeers": 0,
+            "peerWindowSec": 60,
+            "clusterByOui": false,
+            "sequentialMac": false,
+            "notes": "GoodWe solar inverter. The manufacturer data spells GOODWE.",
+            "attentionNote": "",
+            "builtIn": true,
+            "kind": "HOME",
+            "publisher": "fieldwatch"
+        },
+        {
             "id": "fleet-goodyear",
             "name": "Goodyear TPMS",
             "enabled": true,
@@ -29169,6 +29383,14 @@
                     "companyId": 0,
                     "dataPrefixHex": "",
                     "radio": "WIFI",
+                    "enabled": true
+                },
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "setup????.ynk",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
                     "enabled": true
                 }
             ],
@@ -30120,6 +30342,32 @@
             "attentionNote": "",
             "builtIn": true,
             "kind": "BEACON",
+            "publisher": "fieldwatch"
+        },
+        {
+            "id": "fleet-haier",
+            "name": "Haier",
+            "enabled": true,
+            "matchAny": true,
+            "colorIndex": 6,
+            "rules": [
+                {
+                    "kind": "MANUFACTURER_ID",
+                    "text": "",
+                    "companyId": 2345,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                }
+            ],
+            "minPeers": 0,
+            "peerWindowSec": 60,
+            "clusterByOui": false,
+            "sequentialMac": false,
+            "notes": "Haier home appliance. Matches the company id. A brand Haier owns can use the same id.",
+            "attentionNote": "",
+            "builtIn": true,
+            "kind": "HOME",
             "publisher": "fieldwatch"
         },
         {
@@ -31165,6 +31413,32 @@
             "attentionNote": "These default BLE serial names are cheap hobby modules. Some pump/ATM overlays have used boards like this so someone nearby can pull data over Bluetooth. The same modules show up on printers, cars, and DIY. If this radio is loud next to a card reader, treat it with caution and look with your eyes. Not proof of a skimmer. A miss is not a clean bill (name changed, Classic HC-05/HC-06, or cellular). Fieldwatch does not connect and does not try default PINs. Fieldwatch does not see Classic HC-05/HC-06.",
             "builtIn": true,
             "kind": "HACKING",
+            "publisher": "fieldwatch"
+        },
+        {
+            "id": "fleet-holman",
+            "name": "Holman",
+            "enabled": true,
+            "matchAny": true,
+            "colorIndex": 6,
+            "rules": [
+                {
+                    "kind": "MANUFACTURER_ID",
+                    "text": "",
+                    "companyId": 884,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                }
+            ],
+            "minPeers": 0,
+            "peerWindowSec": 60,
+            "clusterByOui": false,
+            "sequentialMac": false,
+            "notes": "Holman garden irrigation. Matches the company id.",
+            "attentionNote": "",
+            "builtIn": true,
+            "kind": "HOME",
             "publisher": "fieldwatch"
         },
         {
@@ -49900,6 +50174,14 @@
                     "dataPrefixHex": "",
                     "radio": "BLE",
                     "enabled": true
+                },
+                {
+                    "kind": "SERVICE_UUID",
+                    "text": "FDDF",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
                 }
             ],
             "minPeers": 0,
@@ -50633,6 +50915,54 @@
                     "companyId": 0,
                     "dataPrefixHex": "",
                     "radio": "WIFI",
+                    "enabled": true
+                },
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "AD_101_*",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                },
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "AD_201_*",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                },
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "AD_202_*",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                },
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "AD_204_*",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                },
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "AD_301_*",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                },
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "AD_401_*",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
                     "enabled": true
                 },
                 {
@@ -53271,6 +53601,32 @@
             "publisher": "fieldwatch"
         },
         {
+            "id": "fleet-minn-kota",
+            "name": "Minn Kota",
+            "enabled": true,
+            "matchAny": true,
+            "colorIndex": 7,
+            "rules": [
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "Minn Kota*",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                }
+            ],
+            "minPeers": 0,
+            "peerWindowSec": 60,
+            "clusterByOui": false,
+            "sequentialMac": false,
+            "notes": "Minn Kota boat motor. The Bluetooth name starts with Minn Kota.",
+            "attentionNote": "",
+            "builtIn": true,
+            "kind": "VEHICLE",
+            "publisher": "fieldwatch"
+        },
+        {
             "id": "fleet-miofive",
             "name": "Miofive",
             "enabled": true,
@@ -55510,6 +55866,40 @@
             "attentionNote": "",
             "builtIn": true,
             "kind": "LOCK",
+            "publisher": "fieldwatch"
+        },
+        {
+            "id": "fleet-obd",
+            "name": "OBD adapter",
+            "enabled": true,
+            "matchAny": true,
+            "colorIndex": 7,
+            "rules": [
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "OBDII*",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                },
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "OBD2*",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                }
+            ],
+            "minPeers": 0,
+            "peerWindowSec": 60,
+            "clusterByOui": false,
+            "sequentialMac": false,
+            "notes": "Car diagnostic adapter. The Bluetooth name starts with OBDII or OBD2. Named brands have their own rows.",
+            "attentionNote": "",
+            "builtIn": true,
+            "kind": "VEHICLE",
             "publisher": "fieldwatch"
         },
         {
@@ -65182,6 +65572,22 @@
                     "dataPrefixHex": "4204",
                     "radio": "BLE",
                     "enabled": true
+                },
+                {
+                    "kind": "MANUFACTURER_DATA",
+                    "text": "",
+                    "companyId": 117,
+                    "dataPrefixHex": "021834",
+                    "radio": "BLE",
+                    "enabled": true
+                },
+                {
+                    "kind": "MANUFACTURER_DATA",
+                    "text": "",
+                    "companyId": 117,
+                    "dataPrefixHex": "021844",
+                    "radio": "BLE",
+                    "enabled": true
                 }
             ],
             "minPeers": 0,
@@ -66085,6 +66491,14 @@
                     "kind": "NAME_GLOB",
                     "text": "OpenFit*",
                     "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                },
+                {
+                    "kind": "MANUFACTURER_ID",
+                    "text": "",
+                    "companyId": 3244,
                     "dataPrefixHex": "",
                     "radio": "BLE",
                     "enabled": true

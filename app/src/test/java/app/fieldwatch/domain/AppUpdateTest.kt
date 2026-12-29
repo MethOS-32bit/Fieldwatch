@@ -26,6 +26,7 @@ class AppUpdateTest {
     @Test
     fun thePublishedNotesFileIsThisVersion() {
         val published = listOf(
+            "Closer names. Likely iPhone, iPad, or Apple Watch, Samsung phones and soundbars, Windows PCs and laptops. More pool, solar, home, and vehicle devices. AirTag now means the signal says so.",
             "Read GATT on a Bluetooth device's page. This phone connects when you tap it, and shows the maker, model, battery, and services.",
             "Google Wifi also matches a Nest Wifi Pro over Bluetooth.",
             "Fewer rows say unnamed LE. A Bluetooth device that sends Samsung or Google codes is titled by them.",
@@ -52,7 +53,7 @@ class AppUpdateTest {
             "51 new radio signatures (559 total, up from 508).",
         ).joinToString("\n\n")
         val file = listOf(File("dist/app-update.json"), File("../dist/app-update.json")).first { it.isFile }
-        assertEquals(AppUpdateNote(72, "1.7.0", published), AppUpdate.parse(file.readText()))
+        assertEquals(AppUpdateNote(73, "1.8.0", published), AppUpdate.parse(file.readText()))
     }
 
     @Test

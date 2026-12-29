@@ -1074,6 +1074,8 @@ internal object LanguageAddedIn {
         put("wifi.same.note", "1.2.6")
         put("settings.topic.related", "1.2.6")
         put("settings.related.link", "1.2.6")
+        put("product.stated", "1.8.0")
+        put("product.pattern", "1.8.0")
         put("gatt.read", "1.7.0")
         put("gatt.again", "1.7.0")
         put("gatt.stop", "1.7.0")

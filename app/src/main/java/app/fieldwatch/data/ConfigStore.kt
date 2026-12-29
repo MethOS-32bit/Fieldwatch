@@ -1531,6 +1531,7 @@ class ConfigStore(context: Context) {
             fleets = catalog170Migrate(fleets, catalog)
             version = CATALOG_V170
         }
+        if (cfg.forkCatalog < FORK_CATALOG) fleets = forkMigrate(fleets, catalog)
         if (!settings.darkTheme) settings = settings.copy(darkTheme = true)
         if (settings.scanControlsExpanded) settings = settings.copy(scanControlsExpanded = false)
         settings = DroneNear.clamp(RemoteIdSwarm.clamp(settings))
@@ -1545,7 +1546,7 @@ class ConfigStore(context: Context) {
         val hiddenChanged = hiddenPresetIds != cfg.hiddenPresetIds
         return when {
             !fleetsChanged && !presetsChanged && !versionChanged && !filterChanged &&
-                !watchChanged && !settingsChanged && !hiddenChanged -> cfg
+                !watchChanged && !settingsChanged && !hiddenChanged && cfg.forkCatalog >= FORK_CATALOG -> cfg
             else -> cfg.copy(
                 version = version,
                 fleets = fleets,
@@ -1554,6 +1555,7 @@ class ConfigStore(context: Context) {
                 watchlist = watchlist,
                 settings = settings,
                 hiddenPresetIds = hiddenPresetIds,
+                forkCatalog = FORK_CATALOG,
             )
         }
     }
@@ -1567,6 +1569,7 @@ class ConfigStore(context: Context) {
         return PersistedConfig(
             version = CATALOG_VERSION,
             fleets = fleets,
+            forkCatalog = FORK_CATALOG,
             filter = FilterState(),
             presets = FilterEngine().defaultPresets(fleets),
             watchlist = DefaultCatalog.defaultWatchlist(),
@@ -4414,6 +4417,30 @@ internal fun catalog169Migrate(
 ): List<Fleet> {
     val have = fleets.map { it.id }.toSet()
     val extras = ADDED_IN_V169.mapNotNull { stock[it] }.filter { it.id !in have }
+    return if (extras.isEmpty()) fleets else (fleets + extras).sortedBy { it.name.lowercase() }
+}
+
+/** Raise this with each new list below. */
+internal const val FORK_CATALOG = 1
+
+internal val ADDED_BY_FORK = listOf(
+    "fleet-apple-findmy",
+    "fleet-fabtronics",
+    "fleet-holman",
+    "fleet-aiper",
+    "fleet-goodwe",
+    "fleet-dyson",
+    "fleet-haier",
+    "fleet-android-tv",
+    "fleet-dometic",
+    "fleet-obd",
+    "fleet-minn-kota",
+)
+
+/** Rows only this fork has. Each arrives once, so one the user deletes stays deleted. */
+internal fun forkMigrate(fleets: List<Fleet>, stock: Map<String, Fleet>): List<Fleet> {
+    val have = fleets.map { it.id }.toSet()
+    val extras = ADDED_BY_FORK.mapNotNull { stock[it] }.filter { it.id !in have }
     return if (extras.isEmpty()) fleets else (fleets + extras).sortedBy { it.name.lowercase() }
 }
 

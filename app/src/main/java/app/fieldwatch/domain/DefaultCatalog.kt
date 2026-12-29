@@ -634,6 +634,17 @@ object DefaultCatalog {
         sram(),
         powerStep(),
         carBack(),
+        appleFindMy(),
+        fabtronics(),
+        holman(),
+        aiper(),
+        goodWe(),
+        dyson(),
+        haier(),
+        androidTv(),
+        dometic(),
+        obdAdapter(),
+        minnKota(),
     ).sortedBy { it.name.lowercase() }
 
     private fun flockCameras() = Fleet(
@@ -1160,6 +1171,7 @@ object DefaultCatalog {
         rules = listOf(
             mfg(0x0C34),
             bleName("BYD"),
+            bleUuid("42594420-4155-544F-E0A9-E50E24DCCA9E"),
         ),
     )
 
@@ -1284,6 +1296,7 @@ object DefaultCatalog {
             bleName("Echo"),
             bleName("Amazon"),
             bleName("Fire TV"),
+            bleUuid("FE00"),
         ),
     )
 
@@ -1384,6 +1397,7 @@ object DefaultCatalog {
             bleName("Harman"),
             bleGlob("HK Onyx Studio 4"),
             bleGlob("Onyx Studio 9"),
+            bleUuid("FDDF"),
         ),
     )
 
@@ -4388,6 +4402,7 @@ object DefaultCatalog {
             bleGlob("LE-OpenRun*"),
             bleGlob("OpenRun*"),
             bleGlob("OpenFit*"),
+            bleMfg(0x0CAC),
         ),
     )
 
@@ -5519,6 +5534,8 @@ object DefaultCatalog {
             bleGlob("*Hotel TV*"),
             bleName("Smart Monitor"),
             bleMfgData(0x0075, "4204"),
+            bleMfgData(0x0075, "021834"),
+            bleMfgData(0x0075, "021844"),
         ),
     )
 
@@ -5831,7 +5848,7 @@ object DefaultCatalog {
         matchAny = true,
         notes = "Samsung Galaxy Watch. Not a TV and not a SmartTag.",
         builtIn = true,
-        rules = listOf(bleGlob("Galaxy Watch*")),
+        rules = listOf(bleGlob("Galaxy Watch*"), bleMfgData(0x0075, "0100020001")),
     )
 
     private fun galaxyBuds() = Fleet(
@@ -6021,6 +6038,13 @@ object DefaultCatalog {
         builtIn = true,
         rules = listOf(
             wifiGlob("[LG_Oven]*"),
+            // Bluetooth setup name: AD, a product number, and the model.
+            bleGlob("AD_101_*"),
+            bleGlob("AD_201_*"),
+            bleGlob("AD_202_*"),
+            bleGlob("AD_204_*"),
+            bleGlob("AD_301_*"),
+            bleGlob("AD_401_*"),
             wifiGlob("[LG_MicrowaveOven]*"),
             wifiGlob("[LG_Refrigerator]*"),
             wifiGlob("[LG_Washer]*"),
@@ -9187,6 +9211,141 @@ object DefaultCatalog {
         notes = "Trek CarBack bike radar. The Bluetooth name is CarBack. A longer name does not match. Wi-Fi does not match.",
         builtIn = true,
         rules = listOf(bleGlob("CarBack")),
+    )
+
+    private fun appleFindMy() = Fleet(
+        id = "fleet-apple-findmy",
+        name = "Apple Find My device",
+        enabled = true,
+        colorIndex = Hue.FIND_MY,
+        kind = SignatureClass.PHONE,
+        matchAny = true,
+        notes = "A Find My signal that does not say AirTag, accessory, or AirPods. An iPhone, iPad, or Mac sends this. A home-made tag can send it too, so tracker warnings still watch it.",
+        builtIn = true,
+        rules = listOf(bleMfgData(0x004C, "12")),
+    )
+
+    private fun fabtronics() = Fleet(
+        id = "fleet-fabtronics",
+        name = "Fabtronics pool",
+        enabled = true,
+        colorIndex = Hue.HOME_CAM,
+        kind = SignatureClass.HOME,
+        matchAny = true,
+        notes = "Fabtronics pool equipment, such as a salt chlorinator. Matches the company id or the pool service.",
+        builtIn = true,
+        rules = listOf(
+            bleMfg(0x0447),
+            bleUuid("45000001-98B7-4E29-A03F-160174643002"),
+        ),
+    )
+
+    private fun holman() = Fleet(
+        id = "fleet-holman",
+        name = "Holman",
+        enabled = true,
+        colorIndex = Hue.HOME_CAM,
+        kind = SignatureClass.HOME,
+        matchAny = true,
+        notes = "Holman garden irrigation. Matches the company id.",
+        builtIn = true,
+        rules = listOf(bleMfg(0x0374)),
+    )
+
+    private fun aiper() = Fleet(
+        id = "fleet-aiper",
+        name = "Aiper",
+        enabled = true,
+        colorIndex = Hue.HOME_CAM,
+        kind = SignatureClass.HOME,
+        matchAny = true,
+        notes = "Aiper robot pool cleaner. The Bluetooth name starts with Aiper.",
+        builtIn = true,
+        rules = listOf(bleGlob("Aiper*")),
+    )
+
+    private fun goodWe() = Fleet(
+        id = "fleet-goodwe",
+        name = "GoodWe",
+        enabled = true,
+        colorIndex = Hue.HOME_CAM,
+        kind = SignatureClass.HOME,
+        matchAny = true,
+        notes = "GoodWe solar inverter. The manufacturer data spells GOODWE.",
+        builtIn = true,
+        rules = listOf(bleMfgData(0x4F47, "4F445745")),
+    )
+
+    private fun dyson() = Fleet(
+        id = "fleet-dyson",
+        name = "Dyson",
+        enabled = true,
+        colorIndex = Hue.HOME_CAM,
+        kind = SignatureClass.HOME,
+        matchAny = true,
+        notes = "Dyson appliance. Matches the company id.",
+        builtIn = true,
+        rules = listOf(bleMfg(0x0A12)),
+    )
+
+    private fun haier() = Fleet(
+        id = "fleet-haier",
+        name = "Haier",
+        enabled = true,
+        colorIndex = Hue.HOME_CAM,
+        kind = SignatureClass.HOME,
+        matchAny = true,
+        notes = "Haier home appliance. Matches the company id. A brand Haier owns can use the same id.",
+        builtIn = true,
+        rules = listOf(bleMfg(0x0929)),
+    )
+
+    private fun androidTv() = Fleet(
+        id = "fleet-android-tv",
+        name = "Android TV",
+        enabled = true,
+        colorIndex = Hue.HOME_CAM,
+        kind = SignatureClass.HOME,
+        matchAny = true,
+        notes = "Android TV or Google TV. Matches its remote service.",
+        builtIn = true,
+        rules = listOf(bleUuid("CBBFE0E1-F7F3-4206-84E0-84CBB3D09DFC")),
+    )
+
+    private fun dometic() = Fleet(
+        id = "fleet-dometic",
+        name = "Dometic fridge",
+        enabled = true,
+        colorIndex = Hue.VEHICLE,
+        kind = SignatureClass.VEHICLE,
+        matchAny = true,
+        notes = "Dometic CFX3 portable fridge. The Bluetooth name starts with CFX3.",
+        builtIn = true,
+        rules = listOf(bleGlob("CFX3*")),
+    )
+
+    private fun obdAdapter() = Fleet(
+        id = "fleet-obd",
+        name = "OBD adapter",
+        enabled = true,
+        colorIndex = Hue.VEHICLE,
+        kind = SignatureClass.VEHICLE,
+        matchAny = true,
+        notes = "Car diagnostic adapter. The Bluetooth name starts with OBDII or OBD2. Named brands have their own rows.",
+        builtIn = true,
+        rules = listOf(bleGlob("OBDII*"), bleGlob("OBD2*")),
+    )
+
+    private fun minnKota() = Fleet(
+        id = "fleet-minn-kota",
+        name = "Minn Kota",
+        enabled = true,
+        colorIndex = Hue.VEHICLE,
+        kind = SignatureClass.VEHICLE,
+        matchAny = true,
+        notes = "Minn Kota boat motor. The Bluetooth name starts with Minn Kota.",
+        builtIn = true,
+        rules = listOf(bleGlob("Minn Kota*")),
     )
 
     private fun oui(prefix: String) = MatchRule(RuleKind.OUI, text = prefix)

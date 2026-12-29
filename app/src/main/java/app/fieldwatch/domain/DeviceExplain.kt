@@ -25,6 +25,9 @@ object DeviceExplain {
             Hint(it.bucket, it.label, it.reason, it.weight)
         }
         hints += signatureHints(signatureNames, device.name)
+        LikelyProduct.read(device)?.let {
+            hints += Hint(it.bucket, it.phrase, tx(if (it.stated) "product.stated" else "product.pattern"), 8)
+        }
         if (device.kind == RadioKind.WIFI && !device.isWifiClient) hints += wifiHints(device, signatureNames)
 
         if (hints.isEmpty()) {
@@ -79,7 +82,12 @@ object DeviceExplain {
      */
     fun listLabel(device: Sighting, signatureNames: List<String> = emptyList()): String? {
         val guess = guess(device, signatureNames)
-        val core = if (guess.generic) null else tidyHeadline(guess.bare.ifBlank { guess.headline })
+        val core = if (guess.generic) {
+            null
+        } else {
+            LikelyProduct.read(device)?.takeIf { it.phrase == guess.bare }?.title()
+                ?: tidyHeadline(guess.bare.ifBlank { guess.headline })
+        }
         val vendor = device.vendor?.trim()?.takeIf { it.isNotBlank() && it.length <= 24 }
         if (core != null) {
             return if (vendor != null && !core.contains(vendor, ignoreCase = true)) {
@@ -117,6 +125,7 @@ object DeviceExplain {
         s = s.replace(Regex("""\s*\([^)]*\)"""), "").trim()
         s = s.removePrefix("an ").removePrefix("a ").trim()
         if (s.isEmpty()) return headline
+        if (s.startsWith("iP")) return s
         return s.replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
     }
 
@@ -371,6 +380,8 @@ object DeviceExplain {
                         matched(raw),
                         8,
                     )
+                n == "apple find my device" ->
+                    Hint("phone", "an Apple device using Find My", matched(raw), 7)
                 "apple device" in n ->
                     Hint("phone", "an iPhone, iPad, or Mac", matched(raw), 7)
                 "apple audio" in n ->

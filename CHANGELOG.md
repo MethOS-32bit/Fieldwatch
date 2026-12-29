@@ -4,6 +4,14 @@ Newest first. This is Fieldwatch (`app.fieldwatch`). Each build below is what Se
 
 Fieldwatch continues the Spectre 1.2.14 field build under a new name, application id, and the MIT License. It does not replace Spectre on a phone.
 
+## 1.8.0 (Fieldwatch Biscuit fork) — 29 December 2026
+
+- An Apple radio without a name is titled Likely iPhone, Likely iPad, Likely iPad or Mac, or Likely Apple Watch when its signal fits one. Samsung phones and soundbars work the same way. These are patterns, not a stated model.
+- A Windows PC, laptop, tablet, or Xbox is titled by the type it sends.
+- AirTag / Find My is only for a signal that says AirTag, accessory, or AirPods, or gives no readable type. A Find My signal of the kind iPhones, iPads, and Macs send is the new row Apple Find My device. Tracker warnings treat it as before.
+- New signatures: Fabtronics pool, Holman, Aiper, GoodWe, Dyson, Haier, Android TV, Dometic fridge, OBD adapter, and Minn Kota.
+- BYD, Amazon, JBL / Harman, Shokz, EcoFlow, LG appliance, Galaxy Watch, and Samsung TV match more of their devices.
+
 ## 1.7.0 (Fieldwatch Biscuit fork) — 29 December 2026
 
 - A Bluetooth radio's page has Read GATT. This phone finds the device, connects for a few seconds, and shows its name, maker, model, versions, battery, and services. It runs only on a tap, writes nothing, and lets go if the device wants to pair.

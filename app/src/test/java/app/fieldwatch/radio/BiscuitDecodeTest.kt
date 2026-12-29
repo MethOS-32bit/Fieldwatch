@@ -45,7 +45,7 @@ class BiscuitDecodeTest {
         // Same layout as a Biscuit Ultra sends. Addresses and changing bytes are made up.
         assertTrue("fleet-apple-device" in ids(",4D:00:00:00:00:01,-69,BLE,02011A0AFF4C0010051098112233020A00"))
         assertTrue("fleet-apple-device" in ids(",4E:00:00:00:00:02,-95,BLE,02011A020A110BFF4C001006111122334455"))
-        assertTrue("fleet-airtag" in ids(",DF:00:00:00:00:03,-73,BLE,07FF4C0012020001"))
+        assertTrue("fleet-apple-findmy" in ids(",DF:00:00:00:00:03,-73,BLE,07FF4C0012020001"))
         assertTrue("fleet-flipper" in ids("Bob,80:E1:26:00:00:04,-79,BLE,02010603038030"))
         val quick = heard("DATA:BT:,0C:00:00:00:00:05,-79,BLE,0616F3FE4A1723")
         assertEquals(null, quick.manufacturerId)

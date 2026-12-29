@@ -2102,6 +2102,8 @@ data class PersistedConfig(
     val arrivalKnownKeys: Set<String> = emptySet(),
     /** Stock filter-chip ids the operator removed. Catalog migrates do not put these back. */
     val hiddenPresetIds: Set<String> = emptySet(),
+    /** Signature rows this fork added so far. Apart from [version], which follows the original project. */
+    val forkCatalog: Int = 0,
     /**
      * 4-character id for this install's TAK markers. Not part of a settings pack.
      * Blank until the first load fills it. A new install is filled in the seed.

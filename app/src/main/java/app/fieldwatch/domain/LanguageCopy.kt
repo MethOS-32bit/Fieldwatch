@@ -258,6 +258,8 @@ private fun buildLines(): List<EnglishLine> = listOf(
     en("biscuit.fill", "Add details from this phone", LanguageSlot.CONTROL),
     en("biscuit.fill.note", "This phone also listens for Bluetooth, and fills in details the Biscuit has not sent yet. Signal and distance stay the Biscuit's. It uses more battery.", LanguageSlot.BODY),
     en("biscuit.filled", "Details added to {n} radios", LanguageSlot.CONTROL),
+    en("product.stated", "The device states this type.", LanguageSlot.BODY),
+    en("product.pattern", "Its signal looks like this product's. The device does not state a model.", LanguageSlot.BODY),
     en("gatt.read", "Read GATT", LanguageSlot.CONTROL),
     en("gatt.again", "Read again", LanguageSlot.CONTROL),
     en("gatt.stop", "Stop", LanguageSlot.CONTROL),
