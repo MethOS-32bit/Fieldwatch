@@ -20,7 +20,11 @@ object DeviceExplain {
         val appearance = device.facts.appearance?.let { RadioDb.appearance(it) }
         appearanceHint(appearance)?.let { hints += it }
         CodDecoder.decodeOrNull(device.facts.deviceClass)?.let { codHint(it)?.let { h -> hints += h } }
-        hints += uuidHints(device.serviceUuids + device.facts.serviceData.map { it.uuid })
+        val quickShare = device.facts.serviceData.any(FastPair::isQuickShare)
+        hints += uuidHints(
+            (device.serviceUuids + device.facts.serviceData.map { it.uuid })
+                .filterNot { quickShare && FastPair.isFastPairUuid(it) },
+        )
         hints += AdvPayloadDecoder.roleHints(device).map {
             Hint(it.bucket, it.label, it.reason, it.weight)
         }
@@ -109,6 +113,9 @@ object DeviceExplain {
         when (device.manufacturerId) {
             0x0075 -> return "Samsung"
             0x00E0 -> return "Google"
+            // Their other products share these ids, so they name the maker and not a signature.
+            0x0040 -> return "Epson"
+            0x01A9 -> return "Canon"
         }
         val services = device.serviceUuids + device.facts.serviceData.map { it.uuid }
         return "Android or Google".takeIf { services.any { uuid16(it) in GOOGLE_SERVICES } }

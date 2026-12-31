@@ -90,12 +90,62 @@ class LikelyProductTest {
     }
 
     @Test
-    fun anInstalledCopyGetsTheNewRowsOnce() {
+    fun paddingDoesNotHideWhatFollows() {
+        val pool = maker("0447", "0102")
+        assertEquals(setOf("fleet-fabtronics"), ids("0201060000000000${pool}0000"))
+        assertEquals(setOf("fleet-fabtronics", "fleet-jbl"), ids("0303dffd0000000000$pool"))
+        assertEquals("BATT", hear("0201060509424154540000$pool").name)
+        // Zeros in front, or inside one maker's data, are not padding.
+        assertTrue(BiscuitProtocol.advertisement(byteArrayOf(0, 0, 3, 3, 0x2C, 0xFE.toByte()))!![1] == 0xFF.toByte())
+        assertEquals(setOf("fleet-fabtronics"), ids("470400000102"))
+    }
+
+    @Test
+    fun quickShareIsAPhoneAndNotEarbuds() {
+        assertEquals(setOf("fleet-android-phone"), ids("0a162cfefc128e01420000"))
+        assertEquals("Android phone or tablet", title("0a162cfefc128e01420000"))
+        assertEquals(setOf("fleet-fast-pair"), ids("06162cfe00f1f2"))
+    }
+
+    @Test
+    fun rowsAddedInOnePointEightPointOne() {
+        fun named(name: String) = ids("020106", name)
+        mapOf(
+            "FMC230_0000000_LE" to "fleet-vehicle-tracker", "TFT_BLE_000000000000000" to "fleet-vehicle-tracker",
+            "Battery Monitor" to "fleet-battery-monitor", "iTECH120X-00000" to "fleet-battery-monitor",
+            "SPB20240000000000" to "fleet-battery-monitor", "SPB-20250000-000" to "fleet-battery-monitor",
+            "AL12000BT000000000" to "fleet-battery-monitor", "LT00BX0000A0000E00000" to "fleet-battery-monitor",
+            "LTACX0000A0000C00000" to "fleet-battery-monitor", "BT-TH-0000" to "fleet-renogy",
+            "TBB_0" to "fleet-tbb-power", "Yuka-0000" to "fleet-mammotion", "BAT-BT-0" to "fleet-rain-bird",
+            "SP105E" to "fleet-led-controller", "SpinTouch-0" to "fleet-spintouch", "OfficeJet 1" to "fleet-hp",
+            "FineVu X" to "fleet-finevu", "8BitDo Pro" to "fleet-8bitdo", "OM8-000000" to "fleet-osmo",
+            "Buds4 Pro" to "fleet-galaxy-buds", "HUAWEI WATCH 4" to "fleet-huawei-watch", "SRS-XB13" to "fleet-sony",
+            "XRS-375C_1" to "fleet-gme-cb", "Zeekr X" to "fleet-zeekr", "SAIC_1" to "fleet-saic",
+            "Leapmotor C10" to "fleet-leapmotor",
+        ).forEach { (name, id) -> assertEquals(name, setOf(id), named(name)) }
+        listOf("LTX100", "Earbuds4", "FMRadio", "Liverpool").forEach { assertEquals(it, emptySet<String>(), named(it)) }
+        assertEquals(setOf("fleet-spotify"), ids("110724e67fa88ab71c8e7d423e7ecd501d3e"))
+        assertEquals(setOf("fleet-setec"), ids("03030efe"))
+        assertEquals(setOf("fleet-hp"), ids("0303f7fd"))
+        assertEquals(setOf("fleet-battery-monitor"), ids(maker("05C9", "0102")))
+        assertEquals(setOf("fleet-dometic"), ids(maker("0845", "0102")))
+        assertEquals(setOf("fleet-fujifilm"), ids(maker("04D8", "0102")))
+        assertEquals(setOf("fleet-nintendo"), ids(maker("0553", "0102")))
+        assertEquals(setOf("fleet-segway-ninebot"), ids(maker("424E", "0102")))
+        assertEquals("Epson device", title(maker("0040", "0102")))
+        assertEquals("Canon device", title(maker("01A9", "0102")))
+    }
+
+    @Test
+    fun anInstalledCopyGetsEachListOfNewRowsOnce() {
         val stock = fleets.associateBy { it.id }
-        val old = fleets.filter { it.id !in ADDED_BY_FORK }
-        val next = forkMigrate(old, stock)
-        assertEquals(fleets.map { it.id }.toSet(), next.map { it.id }.toSet())
-        assertEquals(next, forkMigrate(next, stock))
-        ADDED_BY_FORK.forEach { assertTrue(it, it in stock) }
+        val (first, second) = ADDED_BY_FORK
+        ADDED_BY_FORK.flatten().forEach { assertTrue(it, it in stock) }
+        val before = fleets.filter { it.id !in first && it.id !in second }
+        assertEquals(fleets.map { it.id }.toSet(), forkMigrate(before, stock, 0).map { it.id }.toSet())
+        // Someone on 1.8.0 who deleted a 1.8.0 row does not get it back.
+        val next = forkMigrate(before, stock, 1).map { it.id }.toSet()
+        assertTrue(second.all { it in next } && first.none { it in next })
+        assertEquals(before, forkMigrate(before, stock, 2))
     }
 }

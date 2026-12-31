@@ -645,6 +645,25 @@ object DefaultCatalog {
         dometic(),
         obdAdapter(),
         minnKota(),
+        androidPhone(),
+        spotifyPhone(),
+        vehicleTracker(),
+        batteryMonitor(),
+        renogy(),
+        tbbPower(),
+        setec(),
+        mammotion(),
+        ledController(),
+        spinTouch(),
+        fujifilm(),
+        fineVu(),
+        nintendo(),
+        eightBitDo(),
+        huaweiWatch(),
+        gmeCb(),
+        zeekr(),
+        saic(),
+        leapmotor(),
     ).sortedBy { it.name.lowercase() }
 
     private fun flockCameras() = Fleet(
@@ -1244,6 +1263,8 @@ object DefaultCatalog {
             bleName("WH-XB"),
             bleName("ULT WEAR"),
             bleGlob("LE_SRS-XB23"),
+            bleGlob("SRS-*"),
+            bleGlob("LE_ULT FIELD*"),
         ),
     )
 
@@ -1458,6 +1479,7 @@ object DefaultCatalog {
             glob("XtraEdgePro*"),
             glob("Xtra Edge Pro*"),
             glob("osmo_*"),
+            bleGlob("OM8-*"),
         ),
     )
 
@@ -2591,6 +2613,8 @@ object DefaultCatalog {
             listOf(
                 mfg(0x0065),
                 uuid("FE78"),
+            bleUuid("FDF7"),
+            bleGlob("*OfficeJet*"),
                 bleName("ENVY"),
                 bleGlob("ENVY*"),
                 bleGlob("HP U27 4K W????"),
@@ -5863,6 +5887,8 @@ object DefaultCatalog {
         rules = listOf(
             bleGlob("Galaxy Buds*"),
             bleGlob("Buds FE*"),
+            bleGlob("Buds?"),
+            bleGlob("Buds? *"),
         ),
     )
 
@@ -6495,9 +6521,9 @@ object DefaultCatalog {
         colorIndex = Hue.HOME_CAM,
         kind = SignatureClass.HOME,
         matchAny = true,
-        notes = "Rain Bird irrigation controller. The Wi-Fi hotspot name starts with RAINBIRD.",
+        notes = "Rain Bird irrigation controller. The Wi-Fi hotspot name starts with RAINBIRD, or the Bluetooth name starts with BAT-BT-.",
         builtIn = true,
-        rules = listOf(wifiGlob("RAINBIRD*")),
+        rules = listOf(wifiGlob("RAINBIRD*"), bleGlob("BAT-BT-*")),
     )
 
     private fun rockfordFosgate() = Fleet(
@@ -7906,7 +7932,7 @@ object DefaultCatalog {
         matchAny = true,
         notes = "Segway-Ninebot scooter. The Bluetooth name starts with NBScooter.",
         builtIn = true,
-        rules = listOf(bleGlob("NBScooter*")),
+        rules = listOf(bleGlob("NBScooter*"), bleMfg(0x424E)),
     )
 
     private fun pacificTrack() = Fleet(
@@ -9319,9 +9345,9 @@ object DefaultCatalog {
         colorIndex = Hue.VEHICLE,
         kind = SignatureClass.VEHICLE,
         matchAny = true,
-        notes = "Dometic CFX3 portable fridge. The Bluetooth name starts with CFX3.",
+        notes = "Dometic portable fridge or other gear. The Bluetooth name starts with CFX3, or the company id matches.",
         builtIn = true,
-        rules = listOf(bleGlob("CFX3*")),
+        rules = listOf(bleGlob("CFX3*"), bleMfg(0x0845)),
     )
 
     private fun obdAdapter() = Fleet(
@@ -9346,6 +9372,288 @@ object DefaultCatalog {
         notes = "Minn Kota boat motor. The Bluetooth name starts with Minn Kota.",
         builtIn = true,
         rules = listOf(bleGlob("Minn Kota*")),
+    )
+
+    private fun androidPhone() = Fleet(
+        id = "fleet-android-phone",
+        name = "Android phone or tablet",
+        enabled = true,
+        colorIndex = Hue.FIND_MY,
+        kind = SignatureClass.PHONE,
+        matchAny = true,
+        notes = "A phone or tablet sending Android's Quick Share signal. It does not name the brand.",
+        builtIn = true,
+        rules = listOf(
+            svcData("FE2C", FastPair.QUICK_SHARE),
+        ),
+    )
+
+    private fun spotifyPhone() = Fleet(
+        id = "fleet-spotify",
+        name = "Phone with Spotify",
+        enabled = true,
+        colorIndex = Hue.FIND_MY,
+        kind = SignatureClass.PHONE,
+        matchAny = true,
+        notes = "A radio advertising the Spotify app's service. Usually a phone or tablet.",
+        builtIn = true,
+        rules = listOf(
+            bleUuid("3E1D50CD-7E3E-427D-8E1C-B78AA87FE624"),
+        ),
+    )
+
+    private fun vehicleTracker() = Fleet(
+        id = "fleet-vehicle-tracker",
+        name = "Teltonika vehicle tracker",
+        enabled = true,
+        colorIndex = Hue.VEHICLE,
+        kind = SignatureClass.VEHICLE,
+        matchAny = true,
+        notes = "Teltonika GPS tracker fitted to a vehicle. The Bluetooth name is a model such as FMC230 plus seven digits, or TFT_BLE_ plus fifteen.",
+        builtIn = true,
+        rules = listOf(
+            bleGlob("FM????_???????"),
+            bleGlob("FM????_???????_LE"),
+            bleGlob("TFT_BLE_???????????????"),
+        ),
+    )
+
+    private fun batteryMonitor() = Fleet(
+        id = "fleet-battery-monitor",
+        name = "Battery monitor",
+        enabled = true,
+        colorIndex = Hue.HOME_CAM,
+        kind = SignatureClass.HOME,
+        matchAny = true,
+        notes = "Lithium battery or battery shunt with Bluetooth, common in a caravan or on solar. Matches several makers' names, or the TBS Electronics company id.",
+        builtIn = true,
+        rules = listOf(
+            bleMfg(0x05C9),
+            bleGlob("Battery Monitor*"),
+            bleGlob("xiaoxiang BMS*"),
+            bleGlob("RTMShunt*"),
+            bleGlob("iTECH120X*"),
+            bleGlob("DP04S*"),
+            bleGlob("SP04S*"),
+            bleGlob("SPB20???????????*"),
+            bleGlob("SPB-20??????-*"),
+            bleGlob("AL12???BT*"),
+            bleGlob("LT???X???????????????"),
+            bleGlob("LT??X???????????????"),
+        ),
+    )
+
+    private fun renogy() = Fleet(
+        id = "fleet-renogy",
+        name = "Renogy",
+        enabled = true,
+        colorIndex = Hue.HOME_CAM,
+        kind = SignatureClass.HOME,
+        matchAny = true,
+        notes = "Renogy solar or battery gear. The Bluetooth name starts with BT-TH-.",
+        builtIn = true,
+        rules = listOf(
+            bleGlob("BT-TH-*"),
+        ),
+    )
+
+    private fun tbbPower() = Fleet(
+        id = "fleet-tbb-power",
+        name = "TBB Power",
+        enabled = true,
+        colorIndex = Hue.HOME_CAM,
+        kind = SignatureClass.HOME,
+        matchAny = true,
+        notes = "TBB Power inverter or solar gear, common in a caravan. The Bluetooth name starts with TBB_ or INTELLI-Grid.",
+        builtIn = true,
+        rules = listOf(
+            bleGlob("TBB_*"),
+            bleGlob("INTELLI-Grid*"),
+        ),
+    )
+
+    private fun setec() = Fleet(
+        id = "fleet-setec",
+        name = "Setec",
+        enabled = true,
+        colorIndex = Hue.HOME_CAM,
+        kind = SignatureClass.HOME,
+        matchAny = true,
+        notes = "Setec caravan power equipment. Matches its registered service.",
+        builtIn = true,
+        rules = listOf(
+            bleUuid("FE0E"),
+        ),
+    )
+
+    private fun mammotion() = Fleet(
+        id = "fleet-mammotion",
+        name = "Mammotion",
+        enabled = true,
+        colorIndex = Hue.HOME_CAM,
+        kind = SignatureClass.HOME,
+        matchAny = true,
+        notes = "Mammotion robot lawn mower. The Bluetooth name starts with Yuka-.",
+        builtIn = true,
+        rules = listOf(
+            bleGlob("Yuka-*"),
+        ),
+    )
+
+    private fun ledController() = Fleet(
+        id = "fleet-led-controller",
+        name = "LED light controller",
+        enabled = true,
+        colorIndex = Hue.HOME_CAM,
+        kind = SignatureClass.HOME,
+        matchAny = true,
+        notes = "Bluetooth controller for an LED strip. The name is SP105E, or starts with LEDBLE or BLEDIM.",
+        builtIn = true,
+        rules = listOf(
+            bleGlob("SP105E"),
+            bleGlob("LEDBLE*"),
+            bleGlob("BLEDIM*"),
+        ),
+    )
+
+    private fun spinTouch() = Fleet(
+        id = "fleet-spintouch",
+        name = "SpinTouch",
+        enabled = true,
+        colorIndex = Hue.HOME_CAM,
+        kind = SignatureClass.HOME,
+        matchAny = true,
+        notes = "LaMotte SpinTouch pool water tester. The Bluetooth name starts with SpinTouch.",
+        builtIn = true,
+        rules = listOf(
+            bleGlob("SpinTouch*"),
+        ),
+    )
+
+    private fun fujifilm() = Fleet(
+        id = "fleet-fujifilm",
+        name = "Fujifilm",
+        enabled = true,
+        colorIndex = Hue.CAMERA,
+        kind = SignatureClass.CAMERA,
+        matchAny = true,
+        notes = "Fujifilm camera or instant printer. Matches the company id.",
+        builtIn = true,
+        rules = listOf(
+            bleMfg(0x04D8),
+        ),
+    )
+
+    private fun fineVu() = Fleet(
+        id = "fleet-finevu",
+        name = "FineVu",
+        enabled = true,
+        colorIndex = Hue.VEHICLE,
+        kind = SignatureClass.VEHICLE,
+        matchAny = true,
+        notes = "FineVu dashcam. The Bluetooth name starts with FineVu.",
+        builtIn = true,
+        rules = listOf(
+            bleGlob("FineVu*"),
+        ),
+    )
+
+    private fun nintendo() = Fleet(
+        id = "fleet-nintendo",
+        name = "Nintendo",
+        enabled = true,
+        colorIndex = Hue.HOME_CAM,
+        kind = SignatureClass.HOME,
+        matchAny = true,
+        notes = "Nintendo console or controller. Matches the company id.",
+        builtIn = true,
+        rules = listOf(
+            bleMfg(0x0553),
+        ),
+    )
+
+    private fun eightBitDo() = Fleet(
+        id = "fleet-8bitdo",
+        name = "8BitDo",
+        enabled = true,
+        colorIndex = Hue.HOME_CAM,
+        kind = SignatureClass.HOME,
+        matchAny = true,
+        notes = "8BitDo game controller. The Bluetooth name starts with 8BitDo.",
+        builtIn = true,
+        rules = listOf(
+            bleGlob("8BitDo*"),
+        ),
+    )
+
+    private fun huaweiWatch() = Fleet(
+        id = "fleet-huawei-watch",
+        name = "Huawei Watch",
+        enabled = true,
+        colorIndex = Hue.TRACKER,
+        kind = SignatureClass.WEARABLE,
+        matchAny = true,
+        notes = "Huawei watch. The Bluetooth name starts with HUAWEI WATCH.",
+        builtIn = true,
+        rules = listOf(
+            bleGlob("HUAWEI WATCH*"),
+        ),
+    )
+
+    private fun gmeCb() = Fleet(
+        id = "fleet-gme-cb",
+        name = "GME CB radio",
+        enabled = true,
+        colorIndex = Hue.LAW,
+        kind = SignatureClass.TWO_WAY,
+        matchAny = true,
+        notes = "GME XRS UHF CB radio. The Bluetooth name starts with XRS-.",
+        builtIn = true,
+        rules = listOf(
+            bleGlob("XRS-*"),
+        ),
+    )
+
+    private fun zeekr() = Fleet(
+        id = "fleet-zeekr",
+        name = "Zeekr",
+        enabled = true,
+        colorIndex = Hue.VEHICLE,
+        kind = SignatureClass.VEHICLE,
+        matchAny = true,
+        notes = "Zeekr car. The Bluetooth name starts with Zeekr.",
+        builtIn = true,
+        rules = listOf(
+            bleGlob("Zeekr*"),
+        ),
+    )
+
+    private fun saic() = Fleet(
+        id = "fleet-saic",
+        name = "MG / SAIC",
+        enabled = true,
+        colorIndex = Hue.VEHICLE,
+        kind = SignatureClass.VEHICLE,
+        matchAny = true,
+        notes = "MG or other SAIC car. The Bluetooth name starts with SAIC_.",
+        builtIn = true,
+        rules = listOf(
+            bleGlob("SAIC_*"),
+        ),
+    )
+
+    private fun leapmotor() = Fleet(
+        id = "fleet-leapmotor",
+        name = "Leapmotor",
+        enabled = true,
+        colorIndex = Hue.VEHICLE,
+        kind = SignatureClass.VEHICLE,
+        matchAny = true,
+        notes = "Leapmotor car. The Bluetooth name starts with Leapmotor.",
+        builtIn = true,
+        rules = listOf(
+            bleGlob("Leapmotor*"),
+        ),
     )
 
     private fun oui(prefix: String) = MatchRule(RuleKind.OUI, text = prefix)

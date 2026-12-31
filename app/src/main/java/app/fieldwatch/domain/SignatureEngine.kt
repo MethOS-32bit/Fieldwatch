@@ -36,6 +36,7 @@ class SignatureEngine {
             dropMetaGlassesWhenQuest(hits)
             dropAirTagsWhenAppleDevice(hits, device)
             splitFindMyByType(hits, device)
+            if ("fleet-android-phone" in hits) hits.remove(FastPair.FLEET_ID)
             dropCiscoWhenMeraki(hits)
             dropAmazonWhenSidewalk(hits)
             dropEufyCameraWhenScale(hits)

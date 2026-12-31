@@ -188,19 +188,45 @@ object BiscuitProtocol {
      * Bytes that are already a whole advertisement stay as they are.
      */
     internal fun advertisement(bytes: ByteArray): ByteArray? {
-        if (wholeAdvertisement(bytes)) return bytes
+        if (wholeAdvertisement(bytes)) return unpadded(bytes)
         if (bytes.size !in 2..254) return null
         return byteArrayOf((bytes.size + 1).toByte(), 0xFF.toByte()) + bytes
     }
 
-    /** Starts with Flags, or is length-prefixed structures up to the last byte or a run of zeros. */
+    /**
+     * The Biscuit pads the advertisement with zeros and can put the scan response after them.
+     * A zero ends an advertisement, so the gap comes out.
+     */
+    private fun unpadded(bytes: ByteArray): ByteArray {
+        val out = ArrayList<Byte>(bytes.size)
+        var at = 0
+        while (at < bytes.size) {
+            val length = bytes[at].toInt() and 0xFF
+            if (length == 0) {
+                // Zeros up to the end already end it.
+                at = (at until bytes.size).firstOrNull { bytes[it].toInt() != 0 }
+                    ?: return out.toByteArray() + bytes.copyOfRange(at, bytes.size)
+                continue
+            }
+            val end = minOf(at + length + 1, bytes.size)
+            for (i in at until end) out += bytes[i]
+            at = end
+        }
+        return out.toByteArray()
+    }
+
+    /** Starts with Flags, or is length-prefixed structures. Zeros can sit between them or at the end. */
     private fun wholeAdvertisement(bytes: ByteArray): Boolean {
         // The last structure can be cut short. Flags still say what the rest is.
         if (bytes.size > 3 && bytes[0].toInt() == 2 && bytes[1].toInt() == 1) return true
         var at = 0
         while (at < bytes.size) {
             val length = bytes[at].toInt() and 0xFF
-            if (length == 0) return at > 0 && (at until bytes.size).all { bytes[it].toInt() == 0 }
+            if (length == 0) {
+                if (at == 0) return false
+                at++
+                continue
+            }
             // Some lines carry a stray or cut tail. One whole structure is enough to know the layout.
             if (length < 2 || at + length >= bytes.size) return at > 0
             if (bytes[at + 1].toInt() and 0xFF !in AD_TYPES) return at > 0

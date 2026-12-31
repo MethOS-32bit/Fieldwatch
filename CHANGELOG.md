@@ -4,6 +4,13 @@ Newest first. This is Fieldwatch (`app.fieldwatch`). Each build below is what Se
 
 Fieldwatch continues the Spectre 1.2.14 field build under a new name, application id, and the MIT License. It does not replace Spectre on a phone.
 
+## 1.8.1 (Fieldwatch Biscuit fork) — 31 December 2026
+
+- Some Bluetooth signals have zeros in the middle. What came after them was dropped, and some radios lost their label. It is read now.
+- A phone or tablet using Android Quick Share is the new row Android phone or tablet. It was Fast Pair, so the filter that hides Fast Pair accessories hid it too.
+- New signatures: Teltonika vehicle tracker, battery monitor, Renogy, TBB Power, Setec, Mammotion, LED light controller, SpinTouch, Fujifilm, FineVu, Nintendo, 8BitDo, Huawei Watch, GME CB radio, Zeekr, MG / SAIC, Leapmotor, and Phone with Spotify.
+- HP, Rain Bird, Sony, Galaxy Buds, Osmo, Dometic, and Segway-Ninebot match more of their devices. An unnamed Epson or Canon radio is titled by its maker.
+
 ## 1.8.0 (Fieldwatch Biscuit fork) — 29 December 2026
 
 - An Apple radio without a name is titled Likely iPhone, Likely iPad, Likely iPad or Mac, or Likely Apple Watch when its signal fits one. Samsung phones and soundbars work the same way. These are patterns, not a stated model.

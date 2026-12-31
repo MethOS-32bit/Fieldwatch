@@ -33,6 +33,32 @@
             "publisher": "fieldwatch"
         },
         {
+            "id": "fleet-8bitdo",
+            "name": "8BitDo",
+            "enabled": true,
+            "matchAny": true,
+            "colorIndex": 6,
+            "rules": [
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "8BitDo*",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                }
+            ],
+            "minPeers": 0,
+            "peerWindowSec": 60,
+            "clusterByOui": false,
+            "sequentialMac": false,
+            "notes": "8BitDo game controller. The Bluetooth name starts with 8BitDo.",
+            "attentionNote": "",
+            "builtIn": true,
+            "kind": "HOME",
+            "publisher": "fieldwatch"
+        },
+        {
             "id": "fleet-actiontec",
             "name": "Actiontec",
             "enabled": true,
@@ -1304,6 +1330,32 @@
             "attentionNote": "",
             "builtIn": true,
             "kind": "VEHICLE",
+            "publisher": "fieldwatch"
+        },
+        {
+            "id": "fleet-android-phone",
+            "name": "Android phone or tablet",
+            "enabled": true,
+            "matchAny": true,
+            "colorIndex": 4,
+            "rules": [
+                {
+                    "kind": "SERVICE_DATA",
+                    "text": "FE2C",
+                    "companyId": 0,
+                    "dataPrefixHex": "FC128E",
+                    "radio": "BLE",
+                    "enabled": true
+                }
+            ],
+            "minPeers": 0,
+            "peerWindowSec": 60,
+            "clusterByOui": false,
+            "sequentialMac": false,
+            "notes": "A phone or tablet sending Android's Quick Share signal. It does not name the brand.",
+            "attentionNote": "",
+            "builtIn": true,
+            "kind": "PHONE",
             "publisher": "fieldwatch"
         },
         {
@@ -9164,6 +9216,120 @@
             "attentionNote": "",
             "builtIn": true,
             "kind": "VEHICLE",
+            "publisher": "fieldwatch"
+        },
+        {
+            "id": "fleet-battery-monitor",
+            "name": "Battery monitor",
+            "enabled": true,
+            "matchAny": true,
+            "colorIndex": 6,
+            "rules": [
+                {
+                    "kind": "MANUFACTURER_ID",
+                    "text": "",
+                    "companyId": 1481,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                },
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "Battery Monitor*",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                },
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "xiaoxiang BMS*",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                },
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "RTMShunt*",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                },
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "iTECH120X*",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                },
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "DP04S*",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                },
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "SP04S*",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                },
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "SPB20???????????*",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                },
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "SPB-20??????-*",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                },
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "AL12???BT*",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                },
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "LT???X???????????????",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                },
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "LT??X???????????????",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                }
+            ],
+            "minPeers": 0,
+            "peerWindowSec": 60,
+            "clusterByOui": false,
+            "sequentialMac": false,
+            "notes": "Lithium battery or battery shunt with Bluetooth, common in a caravan or on solar. Matches several makers' names, or the TBS Electronics company id.",
+            "attentionNote": "",
+            "builtIn": true,
+            "kind": "HOME",
             "publisher": "fieldwatch"
         },
         {
@@ -23824,13 +23990,21 @@
                     "dataPrefixHex": "",
                     "radio": "BLE",
                     "enabled": true
+                },
+                {
+                    "kind": "MANUFACTURER_ID",
+                    "text": "",
+                    "companyId": 2117,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
                 }
             ],
             "minPeers": 0,
             "peerWindowSec": 60,
             "clusterByOui": false,
             "sequentialMac": false,
-            "notes": "Dometic CFX3 portable fridge. The Bluetooth name starts with CFX3.",
+            "notes": "Dometic portable fridge or other gear. The Bluetooth name starts with CFX3, or the company id matches.",
             "attentionNote": "",
             "builtIn": true,
             "kind": "VEHICLE",
@@ -27490,6 +27664,32 @@
             "publisher": "fieldwatch"
         },
         {
+            "id": "fleet-finevu",
+            "name": "FineVu",
+            "enabled": true,
+            "matchAny": true,
+            "colorIndex": 7,
+            "rules": [
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "FineVu*",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                }
+            ],
+            "minPeers": 0,
+            "peerWindowSec": 60,
+            "clusterByOui": false,
+            "sequentialMac": false,
+            "notes": "FineVu dashcam. The Bluetooth name starts with FineVu.",
+            "attentionNote": "",
+            "builtIn": true,
+            "kind": "VEHICLE",
+            "publisher": "fieldwatch"
+        },
+        {
             "id": "fleet-fitbit",
             "name": "Fitbit",
             "enabled": true,
@@ -28210,6 +28410,32 @@
             "publisher": "fieldwatch"
         },
         {
+            "id": "fleet-fujifilm",
+            "name": "Fujifilm",
+            "enabled": true,
+            "matchAny": true,
+            "colorIndex": 6,
+            "rules": [
+                {
+                    "kind": "MANUFACTURER_ID",
+                    "text": "",
+                    "companyId": 1240,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                }
+            ],
+            "minPeers": 0,
+            "peerWindowSec": 60,
+            "clusterByOui": false,
+            "sequentialMac": false,
+            "notes": "Fujifilm camera or instant printer. Matches the company id.",
+            "attentionNote": "",
+            "builtIn": true,
+            "kind": "CAMERA",
+            "publisher": "fieldwatch"
+        },
+        {
             "id": "fleet-furbo",
             "name": "Furbo",
             "enabled": true,
@@ -28279,6 +28505,22 @@
                 {
                     "kind": "NAME_GLOB",
                     "text": "Buds FE*",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                },
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "Buds?",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                },
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "Buds? *",
                     "companyId": 0,
                     "dataPrefixHex": "",
                     "radio": "BLE",
@@ -28779,6 +29021,32 @@
             "attentionNote": "",
             "builtIn": true,
             "kind": "VEHICLE",
+            "publisher": "fieldwatch"
+        },
+        {
+            "id": "fleet-gme-cb",
+            "name": "GME CB radio",
+            "enabled": true,
+            "matchAny": true,
+            "colorIndex": 7,
+            "rules": [
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "XRS-*",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                }
+            ],
+            "minPeers": 0,
+            "peerWindowSec": 60,
+            "clusterByOui": false,
+            "sequentialMac": false,
+            "notes": "GME XRS UHF CB radio. The Bluetooth name starts with XRS-.",
+            "attentionNote": "",
+            "builtIn": true,
+            "kind": "TWO_WAY",
             "publisher": "fieldwatch"
         },
         {
@@ -31770,6 +32038,22 @@
                     "companyId": 0,
                     "dataPrefixHex": "",
                     "radio": null,
+                    "enabled": true
+                },
+                {
+                    "kind": "SERVICE_UUID",
+                    "text": "FDF7",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                },
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "*OfficeJet*",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
                     "enabled": true
                 },
                 {
@@ -48688,6 +48972,32 @@
             "publisher": "fieldwatch"
         },
         {
+            "id": "fleet-huawei-watch",
+            "name": "Huawei Watch",
+            "enabled": true,
+            "matchAny": true,
+            "colorIndex": 3,
+            "rules": [
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "HUAWEI WATCH*",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                }
+            ],
+            "minPeers": 0,
+            "peerWindowSec": 60,
+            "clusterByOui": false,
+            "sequentialMac": false,
+            "notes": "Huawei watch. The Bluetooth name starts with HUAWEI WATCH.",
+            "attentionNote": "",
+            "builtIn": true,
+            "kind": "WEARABLE",
+            "publisher": "fieldwatch"
+        },
+        {
             "id": "fleet-hubble",
             "name": "Hubble",
             "enabled": true,
@@ -50819,6 +51129,74 @@
             "publisher": "fieldwatch"
         },
         {
+            "id": "fleet-leapmotor",
+            "name": "Leapmotor",
+            "enabled": true,
+            "matchAny": true,
+            "colorIndex": 7,
+            "rules": [
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "Leapmotor*",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                }
+            ],
+            "minPeers": 0,
+            "peerWindowSec": 60,
+            "clusterByOui": false,
+            "sequentialMac": false,
+            "notes": "Leapmotor car. The Bluetooth name starts with Leapmotor.",
+            "attentionNote": "",
+            "builtIn": true,
+            "kind": "VEHICLE",
+            "publisher": "fieldwatch"
+        },
+        {
+            "id": "fleet-led-controller",
+            "name": "LED light controller",
+            "enabled": true,
+            "matchAny": true,
+            "colorIndex": 6,
+            "rules": [
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "SP105E",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                },
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "LEDBLE*",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                },
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "BLEDIM*",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                }
+            ],
+            "minPeers": 0,
+            "peerWindowSec": 60,
+            "clusterByOui": false,
+            "sequentialMac": false,
+            "notes": "Bluetooth controller for an LED strip. The name is SP105E, or starts with LEDBLE or BLEDIM.",
+            "attentionNote": "",
+            "builtIn": true,
+            "kind": "HOME",
+            "publisher": "fieldwatch"
+        },
+        {
             "id": "fleet-lednetwf",
             "name": "LEDnetWF",
             "enabled": true,
@@ -52043,6 +52421,32 @@
             "publisher": "fieldwatch"
         },
         {
+            "id": "fleet-mammotion",
+            "name": "Mammotion",
+            "enabled": true,
+            "matchAny": true,
+            "colorIndex": 6,
+            "rules": [
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "Yuka-*",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                }
+            ],
+            "minPeers": 0,
+            "peerWindowSec": 60,
+            "clusterByOui": false,
+            "sequentialMac": false,
+            "notes": "Mammotion robot lawn mower. The Bluetooth name starts with Yuka-.",
+            "attentionNote": "",
+            "builtIn": true,
+            "kind": "HOME",
+            "publisher": "fieldwatch"
+        },
+        {
             "id": "fleet-marauder",
             "name": "Marauder / Deauther",
             "enabled": true,
@@ -53078,6 +53482,32 @@
             "attentionNote": "",
             "builtIn": true,
             "kind": "WEARABLE",
+            "publisher": "fieldwatch"
+        },
+        {
+            "id": "fleet-saic",
+            "name": "MG / SAIC",
+            "enabled": true,
+            "matchAny": true,
+            "colorIndex": 7,
+            "rules": [
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "SAIC_*",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                }
+            ],
+            "minPeers": 0,
+            "peerWindowSec": 60,
+            "clusterByOui": false,
+            "sequentialMac": false,
+            "notes": "MG or other SAIC car. The Bluetooth name starts with SAIC_.",
+            "attentionNote": "",
+            "builtIn": true,
+            "kind": "VEHICLE",
             "publisher": "fieldwatch"
         },
         {
@@ -55359,6 +55789,32 @@
             "publisher": "fieldwatch"
         },
         {
+            "id": "fleet-nintendo",
+            "name": "Nintendo",
+            "enabled": true,
+            "matchAny": true,
+            "colorIndex": 6,
+            "rules": [
+                {
+                    "kind": "MANUFACTURER_ID",
+                    "text": "",
+                    "companyId": 1363,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                }
+            ],
+            "minPeers": 0,
+            "peerWindowSec": 60,
+            "clusterByOui": false,
+            "sequentialMac": false,
+            "notes": "Nintendo console or controller. Matches the company id.",
+            "attentionNote": "",
+            "builtIn": true,
+            "kind": "HOME",
+            "publisher": "fieldwatch"
+        },
+        {
             "id": "fleet-nissan",
             "name": "Nissan",
             "enabled": true,
@@ -56490,6 +56946,14 @@
                     "dataPrefixHex": "",
                     "radio": null,
                     "enabled": true
+                },
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "OM8-*",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
                 }
             ],
             "minPeers": 0,
@@ -57612,6 +58076,32 @@
             "publisher": "fieldwatch"
         },
         {
+            "id": "fleet-spotify",
+            "name": "Phone with Spotify",
+            "enabled": true,
+            "matchAny": true,
+            "colorIndex": 4,
+            "rules": [
+                {
+                    "kind": "SERVICE_UUID",
+                    "text": "3E1D50CD-7E3E-427D-8E1C-B78AA87FE624",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                }
+            ],
+            "minPeers": 0,
+            "peerWindowSec": 60,
+            "clusterByOui": false,
+            "sequentialMac": false,
+            "notes": "A radio advertising the Spotify app's service. Usually a phone or tablet.",
+            "attentionNote": "",
+            "builtIn": true,
+            "kind": "PHONE",
+            "publisher": "fieldwatch"
+        },
+        {
             "id": "fleet-pigvision",
             "name": "Pigvision",
             "enabled": true,
@@ -58685,13 +59175,21 @@
                     "dataPrefixHex": "",
                     "radio": "WIFI",
                     "enabled": true
+                },
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "BAT-BT-*",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
                 }
             ],
             "minPeers": 0,
             "peerWindowSec": 60,
             "clusterByOui": false,
             "sequentialMac": false,
-            "notes": "Rain Bird irrigation controller. The Wi-Fi hotspot name starts with RAINBIRD.",
+            "notes": "Rain Bird irrigation controller. The Wi-Fi hotspot name starts with RAINBIRD, or the Bluetooth name starts with BAT-BT-.",
             "attentionNote": "",
             "builtIn": true,
             "kind": "HOME",
@@ -61074,6 +61572,32 @@
                     }
                 ]
             },
+            "publisher": "fieldwatch"
+        },
+        {
+            "id": "fleet-renogy",
+            "name": "Renogy",
+            "enabled": true,
+            "matchAny": true,
+            "colorIndex": 6,
+            "rules": [
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "BT-TH-*",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                }
+            ],
+            "minPeers": 0,
+            "peerWindowSec": 60,
+            "clusterByOui": false,
+            "sequentialMac": false,
+            "notes": "Renogy solar or battery gear. The Bluetooth name starts with BT-TH-.",
+            "attentionNote": "",
+            "builtIn": true,
+            "kind": "HOME",
             "publisher": "fieldwatch"
         },
         {
@@ -65784,6 +66308,14 @@
                     "dataPrefixHex": "",
                     "radio": "BLE",
                     "enabled": true
+                },
+                {
+                    "kind": "MANUFACTURER_ID",
+                    "text": "",
+                    "companyId": 16974,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
                 }
             ],
             "minPeers": 0,
@@ -66328,6 +66860,32 @@
             "attentionNote": "",
             "builtIn": true,
             "kind": "LOCK",
+            "publisher": "fieldwatch"
+        },
+        {
+            "id": "fleet-setec",
+            "name": "Setec",
+            "enabled": true,
+            "matchAny": true,
+            "colorIndex": 6,
+            "rules": [
+                {
+                    "kind": "SERVICE_UUID",
+                    "text": "FE0E",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                }
+            ],
+            "minPeers": 0,
+            "peerWindowSec": 60,
+            "clusterByOui": false,
+            "sequentialMac": false,
+            "notes": "Setec caravan power equipment. Matches its registered service.",
+            "attentionNote": "",
+            "builtIn": true,
+            "kind": "HOME",
             "publisher": "fieldwatch"
         },
         {
@@ -67090,6 +67648,22 @@
                     "dataPrefixHex": "",
                     "radio": "BLE",
                     "enabled": true
+                },
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "SRS-*",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                },
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "LE_ULT FIELD*",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
                 }
             ],
             "minPeers": 0,
@@ -67446,6 +68020,32 @@
             "attentionNote": "",
             "builtIn": true,
             "kind": "SIGNAGE",
+            "publisher": "fieldwatch"
+        },
+        {
+            "id": "fleet-spintouch",
+            "name": "SpinTouch",
+            "enabled": true,
+            "matchAny": true,
+            "colorIndex": 6,
+            "rules": [
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "SpinTouch*",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                }
+            ],
+            "minPeers": 0,
+            "peerWindowSec": 60,
+            "clusterByOui": false,
+            "sequentialMac": false,
+            "notes": "LaMotte SpinTouch pool water tester. The Bluetooth name starts with SpinTouch.",
+            "attentionNote": "",
+            "builtIn": true,
+            "kind": "HOME",
             "publisher": "fieldwatch"
         },
         {
@@ -68376,6 +68976,40 @@
             "publisher": "fieldwatch"
         },
         {
+            "id": "fleet-tbb-power",
+            "name": "TBB Power",
+            "enabled": true,
+            "matchAny": true,
+            "colorIndex": 6,
+            "rules": [
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "TBB_*",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                },
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "INTELLI-Grid*",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                }
+            ],
+            "minPeers": 0,
+            "peerWindowSec": 60,
+            "clusterByOui": false,
+            "sequentialMac": false,
+            "notes": "TBB Power inverter or solar gear, common in a caravan. The Bluetooth name starts with TBB_ or INTELLI-Grid.",
+            "attentionNote": "",
+            "builtIn": true,
+            "kind": "HOME",
+            "publisher": "fieldwatch"
+        },
+        {
             "id": "fleet-tbs-crossfire",
             "name": "TBS Crossfire",
             "enabled": true,
@@ -68559,6 +69193,48 @@
             "attentionNote": "",
             "builtIn": true,
             "kind": "BEACON",
+            "publisher": "fieldwatch"
+        },
+        {
+            "id": "fleet-vehicle-tracker",
+            "name": "Teltonika vehicle tracker",
+            "enabled": true,
+            "matchAny": true,
+            "colorIndex": 7,
+            "rules": [
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "FM????_???????",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                },
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "FM????_???????_LE",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                },
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "TFT_BLE_???????????????",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                }
+            ],
+            "minPeers": 0,
+            "peerWindowSec": 60,
+            "clusterByOui": false,
+            "sequentialMac": false,
+            "notes": "Teltonika GPS tracker fitted to a vehicle. The Bluetooth name is a model such as FMC230 plus seven digits, or TFT_BLE_ plus fifteen.",
+            "attentionNote": "",
+            "builtIn": true,
+            "kind": "VEHICLE",
             "publisher": "fieldwatch"
         },
         {
@@ -75450,6 +76126,32 @@
             "attentionNote": "",
             "builtIn": true,
             "kind": "HOME",
+            "publisher": "fieldwatch"
+        },
+        {
+            "id": "fleet-zeekr",
+            "name": "Zeekr",
+            "enabled": true,
+            "matchAny": true,
+            "colorIndex": 7,
+            "rules": [
+                {
+                    "kind": "NAME_GLOB",
+                    "text": "Zeekr*",
+                    "companyId": 0,
+                    "dataPrefixHex": "",
+                    "radio": "BLE",
+                    "enabled": true
+                }
+            ],
+            "minPeers": 0,
+            "peerWindowSec": 60,
+            "clusterByOui": false,
+            "sequentialMac": false,
+            "notes": "Zeekr car. The Bluetooth name starts with Zeekr.",
+            "attentionNote": "",
+            "builtIn": true,
+            "kind": "VEHICLE",
             "publisher": "fieldwatch"
         },
         {

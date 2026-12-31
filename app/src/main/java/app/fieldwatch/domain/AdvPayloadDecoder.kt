@@ -29,6 +29,7 @@ object AdvPayloadDecoder {
     fun decodeService(record: ServiceDataRecord, demo: Boolean = false): List<Field> {
         val short = uuid16(record.uuid) ?: return emptyList()
         if (short == 0xFFF5) return AdvertisedRead.carKey()
+        if (FastPair.isQuickShare(record)) return listOf(Field("Android Quick Share", "A phone or tablet looking for nearby devices to share with."))
         val bytes = hexToBytes(record.dataHex) ?: return emptyList()
         return when (short) {
             0xFE95 -> AdvertisedRead.xiaomi(bytes)
@@ -114,6 +115,7 @@ object AdvPayloadDecoder {
             }
         }
         for (sd in device.facts.serviceData) {
+            if (FastPair.isQuickShare(sd)) continue
             when (uuid16(sd.uuid)) {
                 0xFE2C -> {
                     val bytes = hexToBytes(sd.dataHex) ?: continue

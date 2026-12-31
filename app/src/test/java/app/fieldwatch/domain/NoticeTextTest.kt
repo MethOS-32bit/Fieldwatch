@@ -11,10 +11,10 @@ class NoticeTextTest {
         val file = listOf(File("dist/app-update.json"), File("../dist/app-update.json")).first { it.isFile }
         val note = AppUpdate.parse(file.readText())!!
         val parts = NoticeText.paragraphs(note.notes)
-        assertEquals(25, parts.size)
+        assertEquals(26, parts.size)
         assertEquals(note.notes, parts.joinToString("\n\n"))
-        assertTrue(parts[12].startsWith("Link rotating Bluetooth addresses"))
-        assertTrue(parts[13].startsWith("Faster live map controls"))
+        assertTrue(parts[13].startsWith("Link rotating Bluetooth addresses"))
+        assertTrue(parts[14].startsWith("Faster live map controls"))
         assertTrue(parts.last().startsWith("51 new radio signatures"))
     }
 

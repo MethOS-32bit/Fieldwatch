@@ -22,6 +22,12 @@ object FastPair {
     fun liveLabel(pairing: Boolean): String =
         if (pairing) "Fast Pair pairing" else "Fast Pair"
 
+    /** Android's Quick Share uses the same service. A phone or tablet sends it, not an accessory. */
+    fun isQuickShare(record: ServiceDataRecord): Boolean =
+        isFastPairUuid(record.uuid) && record.dataHex.startsWith(QUICK_SHARE, ignoreCase = true)
+
+    const val QUICK_SHARE = "FC128E"
+
     fun isFastPairUuid(uuid: String): Boolean {
         val hex = uuid.filter { it.isLetterOrDigit() }.uppercase()
         return hex == "FE2C" ||

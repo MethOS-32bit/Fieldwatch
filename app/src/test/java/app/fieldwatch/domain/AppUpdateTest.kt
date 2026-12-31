@@ -26,6 +26,7 @@ class AppUpdateTest {
     @Test
     fun thePublishedNotesFileIsThisVersion() {
         val published = listOf(
+            "Bluetooth details that were being lost now show. Android phones using Quick Share are no longer called Fast Pair. More cars, trackers, caravan batteries, solar gear, cameras, and gadgets.",
             "Closer names. Likely iPhone, iPad, or Apple Watch, Samsung phones and soundbars, Windows PCs and laptops. More pool, solar, home, and vehicle devices. AirTag now means the signal says so.",
             "Read GATT on a Bluetooth device's page. This phone connects when you tap it, and shows the maker, model, battery, and services.",
             "Google Wifi also matches a Nest Wifi Pro over Bluetooth.",
@@ -53,7 +54,7 @@ class AppUpdateTest {
             "51 new radio signatures (559 total, up from 508).",
         ).joinToString("\n\n")
         val file = listOf(File("dist/app-update.json"), File("../dist/app-update.json")).first { it.isFile }
-        assertEquals(AppUpdateNote(73, "1.8.0", published), AppUpdate.parse(file.readText()))
+        assertEquals(AppUpdateNote(74, "1.8.1", published), AppUpdate.parse(file.readText()))
     }
 
     @Test
